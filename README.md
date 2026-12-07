@@ -1,36 +1,63 @@
-<div>
-  <h1>SettingsKit <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="96" height="96" align="right"></h1>
-  <p>Build settings pages that users can navigate and search while interacting with your app’s live SwiftUI controls.</p>
-  <p><img src="https://img.shields.io/badge/iOS-17%2B-000000?logo=apple" alt="iOS 17+"> <img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple" alt="macOS 14+"> <img src="https://img.shields.io/badge/tvOS-17%2B-000000?logo=apple" alt="tvOS 17+"> <img src="https://img.shields.io/badge/watchOS-10%2B-000000?logo=apple" alt="watchOS 10+"> <img src="https://img.shields.io/badge/visionOS-1%2B-000000?logo=apple" alt="visionOS 1+"> <img src="https://img.shields.io/badge/Swift-6.2%2B-F05138?logo=swift&amp;logoColor=white" alt="Swift 6.2+"></p>
-</div>
+<p align="center">
+  <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="96" height="96">
+</p>
 
-## Features
+<h1 align="center">SettingsKit</h1>
 
-- Organize settings into navigation pages, inline sections, and custom destinations.
-- Search titles and tags, with matching controls retaining their live bindings.
-- Use built-in sidebar and single-column interfaces or supply your own navigation and layout.
-- Style complete presentations or individual groups independently.
-- Exclude groups from search while keeping them available through normal navigation.
+<p align="center">
+  Organize and search your app’s settings, pages, and actions while keeping control of presentation and storage.
+</p>
 
-<img width="600" src="https://github.com/user-attachments/assets/7d937cbd-182d-4715-b030-fd172a9cdc08" alt="SettingsKit interface preview">
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-17%2B-555?style=flat" alt="iOS 17 or later">
+  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/watchOS-10%2B-555?style=flat" alt="watchOS 10 or later">
+  <img src="https://img.shields.io/badge/tvOS-17%2B-555?style=flat" alt="tvOS 17 or later">
+  <img src="https://img.shields.io/badge/visionOS-1%2B-555?style=flat" alt="visionOS 1 or later">
+  <img src="https://img.shields.io/badge/Swift-6.2%2B-F05138?style=flat" alt="Swift 6.2 or later">
+</p>
+
+## Preview
+
+![Placeholder for an app-owned settings screen](Resources/Documentation/settings-screen.svg)
+
+See the [demo and example flows](Demo/README.md) for navigation and search previews.
 
 ## Installation
 
-Add SettingsKit through Xcode’s package dependencies, or declare it in `Package.swift`:
+Add SettingsKit with Swift Package Manager:
 
 ```swift
-dependencies: [
-    .package(url: "https://github.com/Aeastr/SettingsKit.git", from: "3.0.0")
-]
+.package(url: "https://github.com/Aeastr/SettingsKit.git", from: "4.0.0")
 ```
 
-Link the `SettingsKit` product to your app target. For a Swift package target, add `.product(name: "SettingsKit", package: "SettingsKit")` to its dependencies.
+Add the `SettingsKit` product to your app target.
 
-Upgrading from 2.x? Read the [version 3 migration guide](Sources/SettingsKit/SettingsKit.docc/Essentials/MigratingToVersion3.md) and [release notes](https://github.com/Aeastr/SettingsKit/releases/tag/3.0.0). Version 3 changes public styling, icon, and metadata APIs.
+<details>
+<summary>Using a coding agent</summary>
 
-## Quick Start
+Point your agent to the [documentation catalog](Sources/SettingsKit/SettingsKit.docc/SettingsKit.md) and [examples](Demo/README.md). The guides are Markdown files; API documentation lives beside the declarations in [Sources/SettingsKit](Sources/SettingsKit).
 
-Define a settings container, then mount it where your app displays settings:
+You can start with this prompt:
+
+```text
+Help me integrate SettingsKit into this project.
+
+Identify the package version or commit we use, then read its README,
+DocC guides, public API documentation, and relevant examples at that revision.
+
+Keep settings values, persistence, validation, navigation, and appearance
+owned by the app. Use SettingsKit for the settings hierarchy, indexing,
+and search. Preserve stable identities and follow the documented search
+and navigation contracts.
+
+Adapt the integration to the project's existing structure and follow its
+validation instructions.
+```
+
+</details>
+
+## Usage
 
 ```swift
 import SettingsKit
@@ -38,74 +65,60 @@ import SwiftUI
 
 struct AppSettings: SettingsContainer {
     @State private var notificationsEnabled = true
-    @State private var displayName = "Guest"
+
+    var body: some View {
+        SettingsHost(container: self) { context in
+            NavigationStack(path: context.navigationPath) {
+                Form {
+                    if context.isSearching {
+                        ForEach(context.searchResults) { result in
+                            Button(result.entry.searchTitle) {
+                                context.open(result.destination)
+                            }
+                        }
+                    } else {
+                        context.rootContent
+                    }
+                }
+                .navigationTitle(context.title)
+                .searchable(text: context.searchText)
+                .settingsNavigationControls()
+                .navigationDestination(for: SettingsGroupConfiguration.self) { group in
+                    Form { group.content }
+                        .navigationTitle(group.title)
+                        .settingsNavigationControls()
+                }
+            }
+        }
+    }
 
     var settingsBody: some SettingsContent {
-        SettingsGroup("General") {
+        SettingsPage("General") {
             Toggle("Notifications", isOn: $notificationsEnabled)
                 .indexed("Notifications", tags: ["alerts"])
-            TextField("Display Name", text: $displayName)
-                .indexed("Display Name")
         }
     }
 }
-
-struct SettingsScreen: View {
-    var body: some View {
-        AppSettings()
-    }
-}
 ```
 
-`SettingsContainer` supplies the built-in settings interface. Group titles are searchable; individual controls opt in with `.indexed(...)`. Search results display the live controls bound to the same values.
-
-The example uses local view state. Your app owns settings models, persistence, validation, actions, and errors from those actions. Use your normal observable model, bindings, or persistent storage when values must survive the view’s lifetime. SettingsKit does not save them automatically.
-
-## Choose a Presentation
-
-Use a complete built-in interface or integrate SettingsKit into your existing shell:
-
-| Approach | Use when |
-| --- | --- |
-| Default sidebar style | SettingsKit should provide the navigation and settings layout. |
-| Single-column style | Settings should appear in one column using `Form`. |
-| `SettingsStyle` | A reusable style should own container, navigation, and group presentation. |
-| `SettingsHost` | Your app owns navigation, tabs, toolbars, and layout. |
-| `SettingsGroupStyle` | Only group presentation should change inside an app-owned shell. |
-
-For example, replace `AppSettings()` in `SettingsScreen.body` with:
-
-```swift
-AppSettings()
-    .settingsStyle(.single(search: .destinations))
-```
-
-Built-in styles support `.root`, `.destinations`, `.all`, and `.none` search placement. Page searches use that destination’s hierarchy. On iOS 26 and later, destination search requests a compact native toolbar control; expansion and available width remain system-managed. [Presentation documentation](Sources/SettingsKit/SettingsKit.docc/Presentation/Presentation.md) covers custom shells, styling, and destination titles.
-
-## Indexing and State
-
-Use `.unindexed()` to exclude a group or indexed control and its descendants from search. It preserves normal navigation, identity, bindings, and styling. Exclusion overrides indexed children, including in page searches. Custom search implementations must respect excluded subtrees.
-
-Each `SettingsHost` owns its search state, navigation, and live-view registry. SettingsKit builds its index when the host appears; changes to live values update controls without reindexing. If titles, tags, exclusions, or hierarchy change, update the container’s `settingsIndexRevision`. Keep transient values out of search tags and provide stable identities for same-named siblings.
-
-See [Indexing and Search](Sources/SettingsKit/SettingsKit.docc/Search/IndexingAndSearch.md) for matching, identities, exclusions, and custom search behavior.
+Present `AppSettings()` in your app. Page titles are searchable; controls opt in with `.indexed(...)`. Search returns navigation data; your app renders each result and opens its destination. Use your own model or storage for persistent values. See [app-owned presentation](Sources/SettingsKit/SettingsKit.docc/Presentation/PresentingSettings.md) for handling reveal requests and scrolling to matched settings.
 
 ## Documentation
 
-The [DocC catalog](Sources/SettingsKit/SettingsKit.docc/SettingsKit.md) combines task guides with the public API’s inline documentation. Build it through Xcode’s documentation tools to browse the rendered catalog.
+- [Getting started](Sources/SettingsKit/SettingsKit.docc/Essentials/GettingStarted.md)
+- [Building settings](Sources/SettingsKit/SettingsKit.docc/Composition/BuildingSettings.md)
+- [Indexing and search](Sources/SettingsKit/SettingsKit.docc/Search/IndexingAndSearch.md)
+- [App-owned presentation](Sources/SettingsKit/SettingsKit.docc/Presentation/PresentingSettings.md)
+- [Migrating to version 4](Sources/SettingsKit/SettingsKit.docc/Essentials/MigratingToVersion4.md)
 
-- [Essentials](Sources/SettingsKit/SettingsKit.docc/Essentials/Essentials.md): getting started, the central model, and migration.
-- [Composition](Sources/SettingsKit/SettingsKit.docc/Composition/Composition.md): groups, sections, custom content, and navigation.
-- [Search](Sources/SettingsKit/SettingsKit.docc/Search/Search.md): indexing and interactive results.
-- [Presentation](Sources/SettingsKit/SettingsKit.docc/Presentation/Presentation.md): built-in interfaces, custom layouts, styles, and introductory rows.
-- [Architecture](Sources/SettingsKit/SettingsKit.docc/Architecture/Architecture.md): metadata, rendering, and macOS navigation state.
+The [DocC catalog](Sources/SettingsKit/SettingsKit.docc/SettingsKit.md) includes API documentation and runtime details. Build documentation in Xcode to browse it. The [demo](Demo) shows one app’s settings, using a form on iOS and a sidebar on macOS with the same preferences model.
 
-The `Demo` project includes built-in examples, custom destinations, a complete custom presentation, a tabbed cards layout, and diagnostics.
+Version 4 removes both styling protocols and the implicit container presentation. Follow the migration guide when upgrading from 3.x.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for issues, branch naming, pull requests, validation, and releases.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, validation, and release instructions.
 
 ## License
 
-MIT. See [LICENSE](LICENSE) for details.
+[MIT](LICENSE).

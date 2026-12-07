@@ -1,61 +1,61 @@
 # Getting Started
 
-Define a settings container, group related controls, and opt controls into search.
+Declare your settings and present them inside app-owned navigation.
 
-## Create a settings container
+## Requirements
 
-Conform a SwiftUI view to ``SettingsContainer`` and implement ``SettingsContainer/settingsBody`` with a ``SettingsContentBuilder`` block. The protocol supplies the built-in ``SettingsView`` as its default body.
+Use Swift 6.2 or later with iOS 17, macOS 14, tvOS 17, watchOS 10, or visionOS 1 and later. Add the `SettingsKit` package product to your app target.
 
-The `settingsBody` requirement applies the builder automatically, so implementations do not write the attribute explicitly. Custom ``SettingsContent`` types with multiple top-level expressions do need an explicit `@SettingsContentBuilder`; see <doc:UnderstandingSettingsKit#Extracted-settings-content>.
+## Create a settings screen
 
 ```swift
 import SettingsKit
 import SwiftUI
 
 struct AppSettings: SettingsContainer {
-    @State private var darkMode = false
-    @State private var displayName = "Guest"
+    @State private var notificationsEnabled = true
+
+    var body: some View {
+        SettingsHost(container: self) { context in
+            NavigationStack(path: context.navigationPath) {
+                Form {
+                    if context.isSearching {
+                        ForEach(context.searchResults) { result in
+                            Button(result.entry.searchTitle) {
+                                context.open(result.destination)
+                            }
+                        }
+                    } else {
+                        context.rootContent
+                    }
+                }
+                .navigationTitle(context.title)
+                .searchable(text: context.searchText)
+                .navigationDestination(for: SettingsGroupConfiguration.self) { group in
+                    Form { group.content }
+                        .navigationTitle(group.title)
+                }
+            }
+        }
+    }
 
     var settingsBody: some SettingsContent {
-        SettingsGroup("Appearance") {
-            Toggle("Dark Mode", isOn: $darkMode)
-                .indexed("Dark Mode", tags: ["theme", "night"])
-        }
-
-        SettingsGroup("Profile") {
-            TextField("Display Name", text: $displayName)
-                .indexed("Display Name")
+        SettingsPage("General") {
+            Toggle("Notifications", isOn: $notificationsEnabled)
+                .indexed("Notifications", tags: ["alerts"])
         }
     }
 }
 ```
 
-Groups are always part of the metadata hierarchy. Ordinary SwiftUI views render normally, but only views marked with an `indexed` modifier become individual search targets. See <doc:IndexingAndSearch> for the complete search model.
+Present `AppSettings()` from your app. Its `settingsBody` declares a General page containing the Notifications toggle. Its SwiftUI `body` creates the host and displays its content in a form. `SettingsHost(container: self)` reads the same container’s `settingsBody` to build the search index and provide `context.rootContent`.
 
-## Present settings in your app
+Searching for “General” finds the page by its title. Searching for “Notifications” or “alerts” finds the toggle because of `.indexed(...)`. The `if context.isSearching` branch draws buttons for those results. Selecting Notifications opens General; it also asks the app to scroll to the toggle. This starter example opens the page; <doc:PresentingSettings> adds the scrolling behavior.
 
-Mount the container in the SwiftUI view that should display settings. The example container owns its local view state; use an app-owned observable model or persistent storage when settings must outlive this view.
+SettingsKit supplies the page and section declarations, search index, and navigation data. Your app chooses its navigation containers, result rows, layout, and scrolling.
 
-```swift
-struct SettingsScreen: View {
-    var body: some View {
-        AppSettings()
-    }
-}
-```
+The example stores a value in view state. For values that survive the view’s lifetime, use your app’s observable model, bindings, or persistent storage. The app owns validation and actions too.
 
-## Choose a presentation
+## Continue
 
-The default protocol implementation uses ``SettingsView`` and the sidebar style. Apply `settingsStyle(_:)` to use another full presentation style:
-
-```swift
-AppSettings()
-    .settingsStyle(.single)
-```
-
-When your app already owns its navigation, toolbar, or tabs, use ``SettingsHost`` instead. See <doc:CustomPresentation>.
-
-## Next steps
-
-- Use <doc:BuildingSettings> to learn about groups, styling boundaries, and custom content.
-- Use <doc:StylingSettings> to customize group or container presentation.
+See <doc:BuildingSettings> for composition, <doc:IndexingAndSearch> for matching and exclusions, and <doc:PresentingSettings> for navigation and presentation. Existing integrations should start with <doc:MigratingToVersion4>.

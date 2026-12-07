@@ -1,57 +1,95 @@
 # Building Settings
 
-Compose navigation groups, inline sections, and custom destinations from SwiftUI views.
+Arrange settings into pages and sections, and extract reusable components. Start with <doc:GettingStarted> if you have not yet added a host to your app.
 
-## Organize controls into groups
+## Combine pages, sections, and components
 
-``SettingsGroup`` is the primary component. Its default ``SettingsGroupPresentation/navigation`` presentation creates a destination; ``SettingsGroupPresentation/inline`` presents the content as a section in the current destination.
+Use ``SettingsPage`` when selecting a row should open another screen. Use ``SettingsSection`` to group controls on the current screen. A page can contain more pages, creating nested navigation.
+
+This complete screen puts a reusable Account section between a Notifications section and an About page:
 
 ```swift
-SettingsGroup("General") {
-    SettingsGroup("About") {
-        Text("Version 1.0")
+import SettingsKit
+import SwiftUI
+
+struct AppSettings: SettingsContainer {
+    @State private var notificationsEnabled = true
+    @State private var syncEnabled = true
+
+    var settingsBody: some SettingsContent {
+        SettingsSection("Notifications") {
+            Toggle("Allow Notifications", isOn: $notificationsEnabled)
+                .indexed("Allow Notifications")
+        }
+
+        AccountSettings(syncEnabled: $syncEnabled)
+
+        SettingsPage("About") {
+            Text("Version 1.0")
+            SettingsPage("Licenses") {
+                Text("Open-source acknowledgments")
+            }
+        }
     }
 
-    SettingsGroup("Quick Options", .inline, footer: "Applied immediately.") {
-        Toggle("Haptics", isOn: $haptics)
-            .indexed("Haptics")
+    var body: some View {
+        SettingsHost(container: self) { context in
+            NavigationStack(path: context.navigationPath) {
+                Form {
+                    context.rootContent
+                }
+                .navigationTitle(context.title)
+                .navigationDestination(for: SettingsGroupConfiguration.self) { page in
+                    Form { page.content }
+                        .navigationTitle(page.title)
+                }
+            }
+        }
+    }
+}
+
+struct AccountSettings: SettingsContent {
+    @Binding var syncEnabled: Bool
+
+    var body: some SettingsContent {
+        SettingsSection("Account") {
+            Toggle("Sync", isOn: $syncEnabled)
+                .indexed("Sync", tags: ["account", "cloud"])
+        }
     }
 }
 ```
 
-Call ``SettingsGroup/settingsTags(_:)`` when alternate terms should match the group itself.
+Present `AppSettings()` in your app. The root form shows Notifications, Account, and a link to About. About contains a link to Licenses. The host reads `settingsBody` to index and display these declarations. `AccountSettings` contributes its section in place, just as if you had written that section between Notifications and About.
 
-## Open a page programmatically
+The container owns both values. `$syncEnabled` passes a binding to the extracted component so its toggle can update the same state.
 
-Pass a fresh ``SettingsNavigationRequest`` to `SettingsView` when an app route should open a settings page. List the unique, localized group titles from the root destination to the requested page. Inline sections are traversed automatically. The request selects the first destination in a split view and pushes any remaining pages on its detail stack.
+## Return settings content from reusable components
+
+`AccountSettings.body` returns `some SettingsContent`, so the host includes its section and indexed toggle automatically. The binding lets that toggle edit the value owned by `AppSettings`.
+
+If a component contributes several top-level pages or sections, add `@SettingsContentBuilder` to its body. For example:
 
 ```swift
-SettingsView(
-    container: settings,
-    navigationRequest: request,
-    onNavigationResult: { request, succeeded in
-        // Consume the one-shot request and show recovery if it failed.
+struct PlaybackSettings: SettingsContent {
+    @Binding var autoplay: Bool
+    @Binding var normalizeVolume: Bool
+
+    @SettingsContentBuilder
+    var body: some SettingsContent {
+        SettingsPage("Playback") {
+            Toggle("Autoplay", isOn: $autoplay).indexed("Autoplay")
+        }
+        SettingsPage("Audio") {
+            Toggle("Normalize Volume", isOn: $normalizeVolume)
+                .indexed("Normalize Volume")
+        }
     }
-)
-```
-
-SettingsKit reports failure when a title is missing or ambiguous. Keep app URL parsing and tab selection in the app router; SettingsKit resolves only its own group hierarchy.
-
-## Keep presentation in styles
-
-``SettingsGroup`` carries semantic hierarchy rather than decoration. It has no icon or visual accessory API. Use ``SettingsStyle`` or ``SettingsGroupStyle`` to present group titles and content. Ordinary SwiftUI views and modifiers remain available inside the content closure.
-
-## Build a custom destination
-
-Use ``CustomSettingsGroup`` when a destination does not fit the standard settings hierarchy. The group title and tags are indexed, but the view's internal controls are not traversed.
-
-```swift
-CustomSettingsGroup(
-    "Storage",
-    tags: ["disk", "cache"]
-) {
-    StorageDashboard()
 }
 ```
 
-For custom reusable content that still participates in the hierarchy, create a type conforming to ``SettingsContent``.
+Place `PlaybackSettings(autoplay: $autoplay, normalizeVolume: $normalizeVolume)` in a container’s `settingsBody`, just as the first example places `AccountSettings`. Supply those bindings from values in your app. The builder is already applied to container `settingsBody` properties and page and section content closures.
+
+An ordinary `some View` can also appear among your settings, but SettingsKit does not inspect its internal layout for indexed controls. See <doc:AddingAppViews> for headers, dashboards, and views that explicitly contribute settings to search.
+
+Use distinct settings identities for repeated declarations with the same title; <doc:SettingsKitArchitecture> shows two Account pages side by side. Search labels and terms are covered in <doc:IndexingAndSearch>. Navigation and scrolling are covered in <doc:PresentingSettings>.

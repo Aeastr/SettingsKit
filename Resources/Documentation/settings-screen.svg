@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-labelledby="title description">
+  <title id="title">Settings screen placeholder</title>
+  <desc id="description">App-owned layout · screenshot placeholder. This is a labelled placeholder for a future capture.</desc>
+  <rect x="1" y="1" width="958" height="358" rx="16" fill="#f6f7f9" stroke="#d8dde5"/>
+  <g font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">
+    <text x="480" y="170" font-size="26" font-weight="600" fill="#334155">Settings screen</text>
+    <text x="480" y="208" font-size="17" fill="#64748b">App-owned layout · screenshot placeholder</text>
+  </g>
+</svg>

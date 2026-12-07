@@ -1,24 +1,18 @@
 # ``SettingsKit``
 
-Build settings pages that users can navigate and search while interacting with your app’s live SwiftUI controls.
-
-@Options {
-    @TopicsVisualStyle(detailedGrid)
-}
+Build searchable settings from live SwiftUI controls inside your app’s layout.
 
 ## Overview
 
-Declare a hierarchy with ``SettingsContainer`` and ``SettingsGroup``, then opt individual controls into search with an `indexed` modifier. Your app owns values, persistence, validation, and actions; SettingsKit supplies structure, indexing, search, and presentation.
-
-Use ``SettingsView`` for the built-in interface or ``SettingsHost`` when your app owns navigation and layout. Begin with <doc:Essentials>, then explore composition, search, and presentation as needed.
+Declare a hierarchy with ``SettingsContainer``, ``SettingsPage``, and ``SettingsSection``. Use ``SettingsHost`` to access its index, query, navigation bindings, and search result data. Your app supplies the surrounding SwiftUI interface and owns its values and persistence. Use the documentation at your dependency’s tag or commit so its examples match the API in your app.
 
 ## Topics
 
-### Start Here
+### Get Started
 
 - <doc:Essentials>
 
-### Build Your Settings Interface
+### Build an Interface
 
 - <doc:Composition>
 - <doc:Search>

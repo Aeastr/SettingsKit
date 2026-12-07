@@ -1,4 +1,14 @@
-import SwiftUI
+import Foundation
+
+/// The presentation mode for a settings group.
+public enum SettingsGroupPresentation: Sendable, Hashable {
+    /// Display the group as a navigation link that opens its content.
+    case navigation
+
+    /// Display the group inline as a section.
+    case inline
+}
+
 
 /// Semantic metadata for a group or indexed item in a settings hierarchy.
 ///
@@ -12,7 +22,8 @@ public enum SettingsNode: Identifiable, Hashable, @unchecked Sendable {
         tags: [String],
         presentation: SettingsGroupPresentation,
         children: [SettingsNode],
-        searchable: Bool = true
+        searchable: Bool = true,
+        search: SettingsSearchMetadata = .init()
     )
 
     /// An individually indexed settings control.
@@ -20,62 +31,76 @@ public enum SettingsNode: Identifiable, Hashable, @unchecked Sendable {
         id: UUID,
         title: String,
         tags: [String],
-        searchable: Bool
+        searchable: Bool,
+        search: SettingsSearchMetadata = .init()
     )
 
     /// The identity used for lookup, navigation, and SwiftUI diffing.
     public var id: UUID {
         switch self {
-        case .group(let id, _, _, _, _, _, _), .item(let id, _, _, _): id
+        case .group(let id, _, _, _, _, _, _, _), .item(let id, _, _, _, _): id
         }
     }
 
     /// The semantic title used by navigation and search.
     public var title: String {
         switch self {
-        case .group(_, let title, _, _, _, _, _), .item(_, let title, _, _): title
+        case .group(_, let title, _, _, _, _, _, _), .item(_, let title, _, _, _): title
         }
     }
 
-    /// The SF Symbol associated with a group, if any.
+    /// The search symbol, falling back to a page or section's declared symbol.
     public var systemImage: String? {
-        guard case .group(_, _, let systemImage, _, _, _, _) = self else { return nil }
+        if let image = searchMetadata.systemImage { return image }
+        guard case .group(_, _, let systemImage, _, _, _, _, _) = self else { return nil }
         return systemImage
     }
 
     /// Additional search keywords.
     public var tags: [String] {
         switch self {
-        case .group(_, _, _, let tags, _, _, _), .item(_, _, let tags, _): tags
+        case .group(_, _, _, let tags, _, _, _, _), .item(_, _, let tags, _, _): tags
         }
     }
 
     /// The group's presentation mode, or `nil` for an item.
     public var presentation: SettingsGroupPresentation? {
-        guard case .group(_, _, _, _, let presentation, _, _) = self else { return nil }
+        guard case .group(_, _, _, _, let presentation, _, _, _) = self else { return nil }
         return presentation
     }
 
-    /// Whether the node can contribute a search result.
-    public var isSearchable: Bool {
+    /// The subject represented by this node, independent of result presentation.
+    public var kind: SettingsEntryKind {
+        if isGroup { return presentation == .navigation ? .page : .section }
+        return searchMetadata.kind == .action ? .action : .setting
+    }
+
+    public var searchMetadata: SettingsSearchMetadata {
         switch self {
-        case .group(_, _, _, _, let presentation, _, let searchable): searchable && presentation == .navigation
-        case .item(_, _, _, let searchable): searchable
+        case .group(_, _, _, _, _, _, _, let search), .item(_, _, _, _, let search): search
         }
     }
 
-    /// Whether search may inspect this node. Unlike `isSearchable`, this also
-    /// includes inline sections whose titles can match their child controls.
+    public var searchTitle: String { searchMetadata.title ?? title }
+
+    /// Whether this entry can independently match. Pages, sections, and indexed
+    /// items are eligible by default. Opting out keeps descendants searchable.
+    public var isSearchable: Bool {
+        isIncludedInSearch && (searchMetadata.isResult ?? true)
+    }
+
+    /// Whether search may inspect this node and its descendants. An entry can
+    /// suppress its own result while still contributing ancestry and children.
     /// Custom search implementations should skip excluded nodes and their children.
     public var isIncludedInSearch: Bool {
         switch self {
-        case .group(_, _, _, _, _, _, let searchable), .item(_, _, _, let searchable): searchable
+        case .group(_, _, _, _, _, _, let searchable, _), .item(_, _, _, let searchable, _): searchable
         }
     }
 
     /// Nested nodes for a group, or `nil` for an item.
     public var children: [SettingsNode]? {
-        guard case .group(_, _, _, _, _, let children, _) = self else { return nil }
+        guard case .group(_, _, _, _, _, let children, _, _) = self else { return nil }
         return children
     }
 
@@ -93,46 +118,4 @@ public enum SettingsNode: Identifiable, Hashable, @unchecked Sendable {
         lhs.id == rhs.id
     }
 
-    /// Resolves a group with the shared compatibility registry.
-    @MainActor
-    public func asGroupConfiguration() -> SettingsGroupConfiguration {
-        asGroupConfiguration(registry: .shared)
-    }
-
-    @MainActor
-    func asGroupConfiguration(registry: SettingsNodeViewRegistry) -> SettingsGroupConfiguration {
-        guard case .group(let id, let title, let systemImage, _, let presentation, let children, _) = self else {
-            fatalError("asGroupConfiguration() can only be called on group nodes")
-        }
-
-        return SettingsGroupConfiguration(
-            id: id,
-            title: title,
-            systemImage: systemImage,
-            footer: nil,
-            presentation: presentation,
-            content: AnyView(
-                RegisteredSettingsNodeContent(id: id, registry: registry)
-            ),
-            children: children
-        )
-    }
-}
-
-/// Resolves registry-backed destination content only after SwiftUI installs the destination in its navigation hierarchy.
-///
-/// In particular, macOS `NavigationSplitView` can cache an `AnyView` resolved while its link is still in the sidebar. Keeping the lookup in a concrete destination view preserves the control's live observation and binding behavior when the destination becomes active.
-struct RegisteredSettingsNodeContent: View {
-    let id: UUID
-    let registry: SettingsNodeViewRegistry
-
-    @ViewBuilder
-    var body: some View {
-        if let content = registry.view(for: id) {
-            content
-        } else {
-            Text("Content not available")
-                .foregroundStyle(.secondary)
-        }
-    }
 }

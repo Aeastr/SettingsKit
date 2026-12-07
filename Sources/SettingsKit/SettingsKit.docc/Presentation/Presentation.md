@@ -1,35 +1,18 @@
 # Presentation
 
-Choose a built-in settings interface or integrate the same runtime into your app’s own layout.
-
-@Options {
-    @TopicsVisualStyle(detailedGrid)
-}
+Display settings, open destinations, and scroll to matching controls in your app’s interface.
 
 ## Overview
 
-Use the built-in sidebar or single-column style for a complete interface. Use a host when your app owns navigation, tabs, toolbars, or layout. Style groups independently when the surrounding interface already exists.
+<doc:PresentingSettings> connects the host to screen layout, search rows, stack and sidebar navigation, scrolling, and navigation-title behavior. To declare the content displayed inside those screens, see <doc:Composition>.
 
 ## Topics
 
-### Build an Interface
+### Display and Navigate Settings
 
-- <doc:CustomPresentation>
-- ``SettingsKit/SettingsView``
+- <doc:PresentingSettings>
 - ``SettingsKit/SettingsHost``
 - ``SettingsKit/SettingsPresentationContext``
-
-### Style Settings
-
-- <doc:StylingSettings>
-- ``SettingsKit/SettingsStyle``
-- ``SettingsKit/SettingsGroupStyle``
-- ``SettingsKit/SettingsContainerConfiguration``
 - ``SettingsKit/SettingsGroupConfiguration``
-
-### Configure Built-in Navigation
-
-- <doc:IntroductionAndTitles>
-- ``SettingsKit/SettingsSearchPlacement``
-- ``SettingsKit/SidebarSettingsStyle``
-- ``SettingsKit/SingleColumnSettingsStyle``
+- ``SettingsKit/SettingsNavigationRequest``
+- ``SettingsKit/SettingsRevealRequest``
