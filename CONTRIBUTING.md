@@ -8,7 +8,7 @@ Use a short-lived branch from `main`, named `<type>/<short-description>`, such a
 
 Use Conventional Commit syntax for PR titles and final squash commits: `fix(search): preserve live bindings`. Add `!` for a breaking change and explain the impact under `BREAKING CHANGE:` in the final commit body.
 
-Include related examples and documentation. Keep the README short, task guidance in DocC, and API contracts beside declarations. Code comments should explain reasons and invariants. Use the installed issue and PR templates as useful starting points, removing irrelevant sections.
+Include related examples and documentation. Keep the README short, task guidance in DocC, and API contracts beside declarations. Code comments should explain reasons and invariants. Choose Bug report, Feature request, or Documentation issue in the issue chooser. Use the installed issue and PR templates as useful starting points, removing irrelevant sections.
 
 ## Setup and validation
 
