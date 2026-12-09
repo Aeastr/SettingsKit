@@ -36,7 +36,7 @@ struct ReplicaWindow: View {
                 ReplicaPageView(model: model, page: page)
                 Divider()
                 HStack { Spacer(); Button("Done") { model.sheet = nil }.keyboardShortcut(.defaultAction) }.padding(16)
-            }.buttonStyle(.bordered).controlSize(.small).frame(width: 470, height: 480)
+            }.buttonStyle(.bordered).controlSize(.regular).frame(width: 470, height: 480)
             }
         }
         .sheet(isPresented: Binding(get: { !model.pendingNetwork.isEmpty }, set: { if !$0 { model.pendingNetwork = "" } })) {
@@ -47,7 +47,7 @@ struct ReplicaWindow: View {
                 if !model.networkError.isEmpty { Text(model.networkError).foregroundStyle(.red) }
                 HStack { Spacer(); Button("Cancel") { model.pendingNetwork = "" }.keyboardShortcut(.cancelAction)
                     Button("Join") { model.joinPendingNetwork() }.keyboardShortcut(.defaultAction) }
-            }.buttonStyle(.bordered).controlSize(.small).padding(24).frame(width: 370)
+            }.buttonStyle(.bordered).controlSize(.regular).padding(24).frame(width: 370)
         }
         .alert("System Settings Demo", isPresented: Binding(get: { !model.message.isEmpty }, set: { if !$0 { model.message = "" } })) {
             Button("OK") { model.message = "" }

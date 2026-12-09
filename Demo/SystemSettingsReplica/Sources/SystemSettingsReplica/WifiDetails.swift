@@ -26,14 +26,14 @@ struct WifiDetailsSheet: View {
                     switch tab {
                     case "Network":
                         Section {
-                            Toggle("Automatically join this network", isOn: bool("auto", initial: true))
+                            Toggle("Automatically join this network", isOn: bool("auto", initial: true)).toggleStyle(.switch).controlSize(.mini)
                             Picker("Private Wi-Fi address", selection: string("private", initial: "Fixed")) { ForEach(["Off", "Fixed", "Rotating"], id: \.self) { Text($0).tag($0) } }
                             LabeledContent("Wi-Fi address", value: "02:00:00:00:00:10")
                         }
                         Section {
-                            Toggle("Low Data Mode", isOn: bool("low-data"))
+                            Toggle("Low Data Mode", isOn: bool("low-data")).toggleStyle(.switch).controlSize(.mini)
                             Picker("Wi-Fi 6E mode", selection: string("6e", initial: "Automatic")) { Text("Automatic").tag("Automatic"); Text("Off").tag("Off") }
-                            Toggle("Limit IP address tracking", isOn: bool("tracking", initial: true))
+                            Toggle("Limit IP address tracking", isOn: bool("tracking", initial: true)).toggleStyle(.switch).controlSize(.mini)
                         }
                         Section { LabeledContent("IP address", value: "192.0.2.10"); LabeledContent("Router", value: "192.0.2.1") }
                     case "TCP/IP":
@@ -54,7 +54,7 @@ struct WifiDetailsSheet: View {
                         Text("Use a configuration profile to add an 802.1X profile to your system. Contact your system administrator for more information.").foregroundStyle(.secondary)
                     case "Proxies":
                         Section { ForEach(["Auto proxy discovery", "Automatic proxy configuration", "Web proxy (HTTP)", "Secure web proxy (HTTPS)", "SOCKS proxy", "Exclude simple hostnames"], id: \.self) { label in
-                            Toggle(label, isOn: bool(label))
+                            Toggle(label, isOn: bool(label)).toggleStyle(.switch).controlSize(.mini)
                             if draft[label] == "true" && label != "Auto proxy discovery" && label != "Exclude simple hostnames" { TextField("Server", text: string(label + "/server")); TextField("Port", text: string(label + "/port")) }
                         } }
                         Section { TextField("Bypass proxy settings for these hosts & domains", text: string("bypass", initial: "*.local,169.254/16")) }
@@ -67,7 +67,7 @@ struct WifiDetailsSheet: View {
                     }
                 }.formStyle(.grouped)
                     .toggleStyle(.switch)
-                    .controlSize(.small)
+                    .controlSize(.regular)
                     .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity)
             }
@@ -78,7 +78,7 @@ struct WifiDetailsSheet: View {
                 Spacer()
                 Button("Cancel") { model.sheet = nil }.keyboardShortcut(.cancelAction)
                 Button("OK") { save(); model.sheet = nil }.keyboardShortcut(.defaultAction)
-            }.buttonStyle(.bordered).controlSize(.mini).padding(16)
+            }.buttonStyle(.bordered).controlSize(.regular).padding(16)
         }
         .frame(width: 680, height: 500)
         .onAppear {

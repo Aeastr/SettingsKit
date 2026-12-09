@@ -19,10 +19,19 @@ struct ReplicaPageView: View {
             case "wallpaper": wallpaper
             default: catalog
             }
-            HStack { Spacer(); Button { model.message = "Explore the settings in this demo. Changes are saved locally. Use Reset Demo Settings from the app menu to start again." } label: { Image(systemName: "questionmark.circle").font(.system(size: 16)) }.buttonStyle(.plain).foregroundStyle(.secondary) }.padding(.top, 8)
+            if page.id != "wi-fi" {
+                Section {} footer: {
+                    HStack {
+                        Spacer()
+                        HelpLink { model.message = "Explore the settings in this demo. Changes are saved locally. Use Reset Demo Settings from the app menu to start again." }
+                    }
+                    .controlSize(.regular)
+                }
+            }
         }
         .formStyle(.grouped)
-        .controlSize(.small)
+        .contentMargins(.top, 12, for: .scrollContent)
+        .controlSize(.regular)
         .buttonStyle(.bordered)
     }
 
@@ -71,7 +80,7 @@ struct ReplicaPageView: View {
             Section {
                 navigationRow("Wi-Fi", symbol: "wifi", subtitle: model.online ? "Connected" : model.wifi ? "Not Connected" : "Off", active: model.online) { model.open("wi-fi") }
             }
-            Section { Toggle("Firewall", isOn: model.toggleBinding("firewall")).toggleStyle(.switch).controlSize(.small) }
+            Section { Toggle("Firewall", isOn: model.toggleBinding("firewall")).toggleStyle(.switch).controlSize(.mini) }
             Section("Other Services") {
                 navigationRow("USB 10/100/1000 LAN", symbol: "network", subtitle: "Not connected") { showService("USB 10/100/1000 LAN") }
                                 navigationRow("Thunderbolt Bridge", symbol: "bolt.fill", subtitle: "Not connected") { showService("Thunderbolt Bridge") }
@@ -89,7 +98,7 @@ struct ReplicaPageView: View {
                         Text("Bluetooth").fontWeight(.semibold)
                         Text("Connect to accessories you can use for activities such as streaming music, typing, and gaming. ").foregroundStyle(.secondary) + Text("Learn more…").foregroundStyle(.blue)
                     }
-                    Toggle("Bluetooth", isOn: Binding(get: { model.bluetooth }, set: { model.bluetooth = $0 })).labelsHidden().toggleStyle(.switch).controlSize(.small)
+                    Toggle("Bluetooth", isOn: Binding(get: { model.bluetooth }, set: { model.bluetooth = $0 })).labelsHidden().toggleStyle(.switch).controlSize(.mini)
                 }
                 Text(model.bluetooth ? "This Mac is discoverable as “Alex’s MacBook Air” while Bluetooth Settings is open." : "Bluetooth is off.").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
             }
@@ -146,7 +155,7 @@ struct ReplicaPageView: View {
             }
             Section("Windows") {
                 picker("Sidebar icon size", key: "sidebar-size", options: ["Medium", "Small", "Large"])
-                Toggle("Tint window background with wallpaper color", isOn: model.toggleBinding("window-tint", fallback: true)).toggleStyle(.switch).controlSize(.small)
+                Toggle("Tint window background with wallpaper color", isOn: model.toggleBinding("window-tint", fallback: true)).toggleStyle(.switch).controlSize(.mini)
             }
             Section {
                 picker("Show scroll bars", key: "scrollbars", options: ["Automatically based on mouse or trackpad", "When scrolling", "Always"])
@@ -163,12 +172,12 @@ struct ReplicaPageView: View {
                 HStack { ForEach(["Larger Text", "Default", "More Space"], id: \.self) { size in
                     Button { model.values["resolution"] = size } label: { VStack { Text("Aa").font(.system(size: size == "Larger Text" ? 28 : size == "Default" ? 22 : 15)).frame(width: 90, height: 55).background(.quaternary, in: RoundedRectangle(cornerRadius: 6)); Text(size).font(.caption) }.foregroundStyle((model.values["resolution"] ?? "Default") == size ? model.accent : .primary) }.buttonStyle(.plain)
                 } }.frame(maxWidth: .infinity)
-                Toggle("Show all resolutions", isOn: model.toggleBinding("all-resolutions")).toggleStyle(.switch).controlSize(.small)
+                Toggle("Show all resolutions", isOn: model.toggleBinding("all-resolutions")).toggleStyle(.switch).controlSize(.mini)
             }
             Section {
                 slider("Brightness", key: "brightness", symbol: "sun.max.fill")
-                Toggle("Automatically adjust brightness", isOn: model.toggleBinding("auto-brightness", fallback: true)).toggleStyle(.switch).controlSize(.small)
-                Toggle("True Tone", isOn: model.toggleBinding("true-tone", fallback: true)).toggleStyle(.switch).controlSize(.small)
+                Toggle("Automatically adjust brightness", isOn: model.toggleBinding("auto-brightness", fallback: true)).toggleStyle(.switch).controlSize(.mini)
+                Toggle("True Tone", isOn: model.toggleBinding("true-tone", fallback: true)).toggleStyle(.switch).controlSize(.mini)
             }
             Section { picker("Color profile", key: "color-profile", options: ["Color LCD", "sRGB IEC61966-2.1", "Display P3"]) }
             HStack { Button("Advanced…") { showService("Display Options") }; Spacer(); Button("Night Shift…") { showService("Night Shift") } }
@@ -181,9 +190,9 @@ struct ReplicaPageView: View {
                 picker("Alert sound", key: "alert-sound", options: ["Boop", "Breeze", "Bubble", "Crystal", "Funky", "Glass", "Hero", "Jump", "Ping", "Pop"])
                 picker("Play sound effects through", key: "sound-device", options: ["MacBook Air Speakers", "Headphones"])
                 slider("Alert volume", key: "alert-volume", symbol: "speaker.wave.3.fill")
-                Toggle("Play sound on startup", isOn: model.toggleBinding("startup-sound", fallback: true)).toggleStyle(.switch).controlSize(.small)
-                Toggle("Play user interface sound effects", isOn: model.toggleBinding("ui-sounds", fallback: true)).toggleStyle(.switch).controlSize(.small)
-                Toggle("Play feedback when volume is changed", isOn: model.toggleBinding("volume-feedback", fallback: true)).toggleStyle(.switch).controlSize(.small)
+                Toggle("Play sound on startup", isOn: model.toggleBinding("startup-sound", fallback: true)).toggleStyle(.switch).controlSize(.mini)
+                Toggle("Play user interface sound effects", isOn: model.toggleBinding("ui-sounds", fallback: true)).toggleStyle(.switch).controlSize(.mini)
+                Toggle("Play feedback when volume is changed", isOn: model.toggleBinding("volume-feedback", fallback: true)).toggleStyle(.switch).controlSize(.mini)
             }
             Section("Output & Input") {
                 Picker("Output & Input", selection: model.textBinding("audio-tab", fallback: "Output")) { Text("Output").tag("Output"); Text("Input").tag("Input") }.pickerStyle(.segmented).labelsHidden()
@@ -222,7 +231,7 @@ struct ReplicaPageView: View {
 
     private var vpn: some View {
         Section {
-            HStack { VStack(alignment: .leading, spacing: 3) { Text("Example VPN"); Text(model.bool("vpn") && model.online ? "Connected" : "Disconnected").foregroundStyle(.secondary) }; Spacer(); Toggle("Example VPN", isOn: model.toggleBinding("vpn")).labelsHidden().toggleStyle(.switch).controlSize(.small).disabled(!model.online) }
+            HStack { VStack(alignment: .leading, spacing: 3) { Text("Example VPN"); Text(model.bool("vpn") && model.online ? "Connected" : "Disconnected").foregroundStyle(.secondary) }; Spacer(); Toggle("Example VPN", isOn: model.toggleBinding("vpn")).labelsHidden().toggleStyle(.switch).controlSize(.mini).disabled(!model.online) }
             if !model.online { Text("Connect to a network to use VPN.").foregroundStyle(.secondary) }
         }
     }
@@ -233,14 +242,14 @@ struct ReplicaPageView: View {
                 HStack { Text("Storage: 124.5 GB of 200 GB Used"); Spacer(); Button("Manage…") { showService("iCloud Storage") } }
                 GeometryReader { g in HStack(spacing: 2) { Color.orange.frame(width: g.size.width * 0.30); Color.yellow.frame(width: g.size.width * 0.15); Color.blue.frame(width: g.size.width * 0.17); Color.gray.opacity(0.2) } }.frame(height: 14).clipShape(Capsule()).padding(.bottom, 14)
             }
-            Section("Saved to iCloud") { ForEach(["Photos", "Drive", "Passwords", "Notes", "Messages", "Mail"], id: \.self) { item in Toggle(item, isOn: model.toggleBinding("icloud/" + item, fallback: true)).toggleStyle(.switch).controlSize(.small);  } }
-            Section { Toggle("Private Relay", isOn: model.toggleBinding("private-relay")).toggleStyle(.switch).controlSize(.small); Toggle("Data Access on iCloud.com", isOn: model.toggleBinding("icloud-web", fallback: true)).toggleStyle(.switch).controlSize(.small) }
+            Section("Saved to iCloud") { ForEach(["Photos", "Drive", "Passwords", "Notes", "Messages", "Mail"], id: \.self) { item in Toggle(item, isOn: model.toggleBinding("icloud/" + item, fallback: true)).toggleStyle(.switch).controlSize(.mini);  } }
+            Section { Toggle("Private Relay", isOn: model.toggleBinding("private-relay")).toggleStyle(.switch).controlSize(.mini); Toggle("Data Access on iCloud.com", isOn: model.toggleBinding("icloud-web", fallback: true)).toggleStyle(.switch).controlSize(.mini) }
         }
     }
     private var wallpaper: some View {
         Group {
             RoundedRectangle(cornerRadius: 10).fill(wallpaperGradient(model.values["wallpaper"] ?? "Tahoe")).frame(height: 190).overlay(alignment: .bottomLeading) { Text(model.values["wallpaper"] ?? "Tahoe").font(.title2.bold()).foregroundStyle(.white).padding(16) }
-            Section { picker("Wallpaper", key: "wallpaper", options: ["Tahoe", "Sequoia", "Sonoma", "Monterey"]); Toggle("Show on all Spaces", isOn: model.toggleBinding("wallpaper-spaces", fallback: true)).toggleStyle(.switch).controlSize(.small) }
+            Section { picker("Wallpaper", key: "wallpaper", options: ["Tahoe", "Sequoia", "Sonoma", "Monterey"]); Toggle("Show on all Spaces", isOn: model.toggleBinding("wallpaper-spaces", fallback: true)).toggleStyle(.switch).controlSize(.mini) }
             HStack { Button("Screen Saver…") { showService("Screen Saver") }; Spacer(); Button("Clock Appearance…") { showService("Clock Appearance") } }
             ForEach(["Dynamic Wallpapers", "Landscape", "Cityscape", "Colors"], id: \.self) { title in
                 Section(title) {

@@ -12,7 +12,7 @@ struct ReplicaControl: View {
         Group {
             switch row.kind {
             case "toggle":
-                Toggle(text, isOn: model.toggleBinding(row.id, fallback: row.initial)).toggleStyle(.switch).controlSize(.small)
+                Toggle(text, isOn: model.toggleBinding(row.id, fallback: row.initial)).toggleStyle(.switch).controlSize(.mini)
                     .disabled(dependencyDisabled)
             case "picker":
                 Picker(text, selection: model.textBinding(row.id, fallback: row.options.first ?? row.value)) {
@@ -100,7 +100,7 @@ struct WifiPane: View {
     @Bindable var model: ReplicaModel
     @State private var otherNetwork = ""
     @State private var showOther = false
-    @State private var confirmForget = false
+
     var body: some View {
         Group {
             Section {
@@ -108,55 +108,150 @@ struct WifiPane: View {
                     ReplicaIcon(symbol: "wifi", title: "Wi-Fi", size: 26).padding(.top, 3)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Wi-Fi").fontWeight(.semibold)
-                        (Text("Set up Wi-Fi to wirelessly connect your Mac to the internet. Turn on Wi-Fi, then choose a network to join. ").foregroundStyle(.secondary) + Text("Learn More…").foregroundStyle(.blue)).font(.system(size: 12))
+                        (Text("Set up Wi-Fi to wirelessly connect your Mac to the internet. Turn on Wi-Fi, then choose a network to join. ").foregroundStyle(.secondary)
+                         + Text("Learn More…").foregroundStyle(.blue))
+                            .font(.system(size: 12))
                     }
-                    Toggle("Wi-Fi", isOn: Binding(get: { model.wifi }, set: { model.wifi = $0 })).labelsHidden().toggleStyle(.switch).controlSize(.small)
+                    Toggle("Wi-Fi", isOn: Binding(get: { model.wifi }, set: { model.wifi = $0 }))
+                        .labelsHidden().toggleStyle(.switch).controlSize(.mini)
                 }
                 if model.online {
                     HStack {
-                        VStack(alignment: .leading, spacing: 3) { Text(model.connectedNetwork); HStack(spacing: 6) { Circle().fill(.green).frame(width: 9, height: 9); Text("Connected").foregroundStyle(.secondary) } }
-                        Spacer(); Image(systemName: "lock.fill").foregroundStyle(.secondary); Image(systemName: "wifi").padding(.horizontal, 8)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(model.connectedNetwork)
+                            HStack(spacing: 6) {
+                                Circle().fill(.green).frame(width: 9, height: 9)
+                                Text("Connected").foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Image(systemName: "lock.fill").font(.system(size: 13)).foregroundStyle(.secondary)
+                        Image(systemName: "wifi").font(.system(size: 14)).padding(.horizontal, 8)
                         Button("Details…") { details(model.connectedNetwork) }
                     }
                 }
             }
             if model.wifi {
-                Section("Personal Hotspots") { network("Alex’s iPhone", hotspot: true) }
+                Section("Personal Hotspots") {
+                    network("Alex’s iPhone", hotspot: true)
+                }
                 if !model.joinedNetworks.isEmpty {
                     Section(model.joinedNetworks.count == 1 ? "Known Network" : "Known Networks") {
-                        ForEach(model.joinedNetworks, id: \.self) { name in network(name, known: true);  }
+                        ForEach(model.joinedNetworks, id: \.self) { name in
+                            network(name, known: true)
+                        }
                     }
                 }
-                Section("Other Networks") {
-                    ForEach(["Guest Network", "Coffee Shop", "Office Network", "Studio", "Library Wi-Fi", "Workshop", "Guest Upstairs", "Meeting Room"].filter { !model.joinedNetworks.contains($0) }, id: \.self) { name in
-                        network(name); 
-                    }
-                }
-                HStack { Spacer(); Button("Other…") { showOther = true } }
                 Section {
-                    Picker("Ask to join networks", selection: model.textBinding("ask-networks", fallback: "Notify")) { ForEach(["Off", "Notify", "Ask"], id: \.self) { Text($0).tag($0) } }
-                    Picker("Ask to join hotspots", selection: model.textBinding("ask-hotspots", fallback: "Ask To Join")) { ForEach(["Never", "Ask To Join", "Automatic"], id: \.self) { Text($0).tag($0) } }
+                    ForEach(["Guest Network", "Coffee Shop", "Office Network", "Studio", "Library Wi-Fi", "Workshop", "Guest Upstairs"].filter { !model.joinedNetworks.contains($0) }, id: \.self) { name in
+                        network(name)
+                    }
+                } header: {
+                    Text("Other Networks")
+                } footer: {
+                    HStack {
+                        Spacer()
+                        Button("Other…") { showOther = true }
+                    }
+                    .font(.body)
+                    .controlSize(.regular)
+                }
+                Section {
+                    Picker(selection: model.textBinding("ask-networks", fallback: "Notify")) {
+                        ForEach(["Off", "Notify", "Ask"], id: \.self) { Text($0).tag($0) }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Ask to join networks")
+                            Text("Known networks will be joined automatically. If no known networks are available, you will be notified of available networks.")
+                                .font(.system(size: 12)).foregroundStyle(.secondary)
+                        }
+                    }
+                    Picker(selection: model.textBinding("ask-hotspots", fallback: "Ask To Join")) {
+                        ForEach(["Never", "Ask To Join", "Automatic"], id: \.self) { Text($0).tag($0) }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Ask to join hotspots")
+                            Text("Allow this Mac to automatically discover nearby personal hotspots when no Wi-Fi network is available.")
+                                .font(.system(size: 12)).foregroundStyle(.secondary)
+                        }
+                    }
+                } footer: {
+                    actions
                 }
             } else {
-                Text("Wi-Fi is off.").foregroundStyle(.secondary).padding(.horizontal, 10)
+                Section {
+                    Text("Wi-Fi is off.").foregroundStyle(.secondary)
+                } footer: {
+                    actions
+                }
             }
-            HStack { Spacer(); Button("Advanced…") { model.sheet = ReplicaPage(id: "wifi-advanced", title: "Wi-Fi", parent: "", symbol: "wifi", sections: [ReplicaSection(title: "Advanced", rows: [ReplicaRow(id: "wifi-admin", kind: "toggle", label: "Require administrator authorization to turn Wi-Fi on or off", value: "", enabled: true, initial: false, options: [], destination: ""), ReplicaRow(id: "wifi-remember", kind: "toggle", label: "Remember networks this computer has joined", value: "", enabled: true, initial: true, options: [], destination: "")])]) } }
         }
         .sheet(isPresented: $showOther) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Find and join a Wi-Fi network").font(.headline)
                 TextField("Network name", text: $otherNetwork).textFieldStyle(.roundedBorder)
-                HStack { Spacer(); Button("Cancel") { showOther = false }; Button("Join") { showOther = false; model.pendingNetwork = otherNetwork }.disabled(otherNetwork.trimmingCharacters(in: .whitespaces).isEmpty) }
-            }.padding(24).frame(width: 360)
+                HStack {
+                    Spacer()
+                    Button("Cancel") { showOther = false }
+                    Button("Join") { showOther = false; model.pendingNetwork = otherNetwork }
+                        .disabled(otherNetwork.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }.controlSize(.regular).padding(24).frame(width: 360)
         }
     }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Spacer()
+            Button("Advanced…") {
+                model.sheet = ReplicaPage(id: "wifi-advanced", title: "Wi-Fi", parent: "", symbol: "wifi", sections: [
+                    ReplicaSection(title: "Advanced", rows: [
+                        ReplicaRow(id: "wifi-admin", kind: "toggle", label: "Require administrator authorization to turn Wi-Fi on or off", value: "", enabled: true, initial: false, options: [], destination: ""),
+                        ReplicaRow(id: "wifi-remember", kind: "toggle", label: "Remember networks this computer has joined", value: "", enabled: true, initial: true, options: [], destination: "")
+                    ])
+                ])
+            }
+            HelpLink { model.message = "Choose a Wi-Fi network to connect. Use Details to change its network settings." }
+        }
+        .font(.body)
+        .controlSize(.regular)
+    }
+
     private func network(_ name: String, hotspot: Bool = false, known: Bool = false) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: model.connectedNetwork == name ? "checkmark" : "wifi").frame(width: 20).opacity(model.connectedNetwork == name ? 1 : 0)
-            Button { if known || hotspot || name == "Guest Network" { model.connect(name) } else { model.pendingNetwork = name } } label: { HStack { Text(name); Spacer() }.contentShape(Rectangle()) }.buttonStyle(.plain)
-            if name != "Guest Network" { Image(systemName: "lock.fill").font(.system(size: 12)).foregroundStyle(.secondary) }
-            Image(systemName: hotspot ? "personalhotspot" : "wifi").frame(width: 22).padding(.horizontal, 5)
-            Menu { Button("Connect") { if known || name == "Guest Network" { model.connect(name) } else { model.pendingNetwork = name } }; Button("Details…") { details(name) }; if known { Button("Forget This Network", role: .destructive) { model.joinedNetworks.removeAll { $0 == name }; if model.connectedNetwork == name { model.connectedNetwork = "" } } } } label: { Image(systemName: "ellipsis.circle").font(.system(size: 17)) }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tint(.secondary)
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark")
+                .frame(width: 20).opacity(model.connectedNetwork == name ? 1 : 0)
+            Button {
+                if known || hotspot || name == "Guest Network" { model.connect(name) }
+                else { model.pendingNetwork = name }
+            } label: {
+                HStack { Text(name); Spacer() }.contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if name != "Guest Network" {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 13)).foregroundStyle(.secondary).frame(width: 14)
+            }
+            Image(systemName: hotspot ? "personalhotspot" : "wifi")
+                .font(.system(size: 14)).foregroundStyle(.secondary).frame(width: 20)
+            if !hotspot {
+                Menu {
+                    Button("Connect") {
+                        if known || name == "Guest Network" { model.connect(name) }
+                        else { model.pendingNetwork = name }
+                    }
+                    Button("Details…") { details(name) }
+                    if known {
+                        Button("Forget This Network", role: .destructive) {
+                            model.joinedNetworks.removeAll { $0 == name }
+                            if model.connectedNetwork == name { model.connectedNetwork = "" }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle").font(.system(size: 17))
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden)
+                .controlSize(.regular).fixedSize().frame(width: 18).tint(.secondary)
+            }
         }
     }
     private func details(_ name: String) {
