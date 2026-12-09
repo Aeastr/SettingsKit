@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/iOS-17%2B-555?style=flat" alt="iOS 17 or later">
-  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/watchOS-10%2B-555?style=flat" alt="watchOS 10 or later">
-  <img src="https://img.shields.io/badge/tvOS-17%2B-555?style=flat" alt="tvOS 17 or later">
-  <img src="https://img.shields.io/badge/visionOS-1%2B-555?style=flat" alt="visionOS 1 or later">
+  <img src="https://img.shields.io/badge/iOS-17%2B-007AFF?style=flat" alt="iOS 17 or later">
+  <img src="https://img.shields.io/badge/macOS-14%2B-007AFF?style=flat" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/watchOS-10%2B-007AFF?style=flat" alt="watchOS 10 or later">
+  <img src="https://img.shields.io/badge/tvOS-17%2B-007AFF?style=flat" alt="tvOS 17 or later">
+  <img src="https://img.shields.io/badge/visionOS-1%2B-007AFF?style=flat" alt="visionOS 1 or later">
   <img src="https://img.shields.io/badge/Swift-6.2%2B-F05138?style=flat" alt="Swift 6.2 or later">
 </p>
 
