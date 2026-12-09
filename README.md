@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Resources/icon/icon-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="Resources/icon/icon.png">
-    <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="96" height="96">
+    <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="108" height="108">
   </picture>
 </p>
 
