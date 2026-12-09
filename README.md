@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="96" height="96">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Resources/icon/icon-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="Resources/icon/icon.png">
+    <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="96" height="96">
+  </picture>
 </p>
 
 <h1 align="center">SettingsKit</h1>
