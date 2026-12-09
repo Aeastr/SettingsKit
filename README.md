@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="Resources/icon/icon-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="Resources/icon/icon.png">
-    <img src="Resources/icon/icon.png" alt="SettingsKit icon" width="108" height="108">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/icon/icon-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/icon/icon.png">
+    <img src="assets/icon/icon.png" alt="SettingsKit icon" width="108" height="108">
   </picture>
 </p>
 
@@ -23,9 +23,9 @@
 
 ## Preview
 
-![Placeholder for an app-owned settings screen](Resources/Documentation/settings-screen.svg)
+![Placeholder for an app-owned settings screen](assets/documentation/settings-screen.svg)
 
-Explore the [demo app](Demo/README.md) for an example of navigation and search.
+Explore the [demo app](demo/README.md) for an example of navigation and search.
 
 ## Installation
 
@@ -91,7 +91,7 @@ Present `AppSettings()` in your app. Page titles are searchable; controls opt in
 - [App-owned presentation](Sources/SettingsKit/SettingsKit.docc/Presentation/PresentingSettings.md)
 - [Migrating to version 4](Sources/SettingsKit/SettingsKit.docc/Essentials/MigratingToVersion4.md)
 
-The [DocC catalog](Sources/SettingsKit/SettingsKit.docc/SettingsKit.md) includes API documentation and runtime details. Build documentation in Xcode to browse it. The [demo](Demo) shows one app’s settings, using a form on iOS and a sidebar on macOS with the same preferences model.
+The [DocC catalog](Sources/SettingsKit/SettingsKit.docc/SettingsKit.md) includes API documentation and runtime details. Build documentation in Xcode to browse it. The [demo](demo) shows one app’s settings, using a form on iOS and a sidebar on macOS with the same preferences model.
 
 Version 4 removes both styling protocols and the implicit container presentation. Follow the migration guide when upgrading from 3.x.
 

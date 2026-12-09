@@ -20,7 +20,7 @@ For package changes, run macOS package tests using a dedicated build directory:
 swift test --scratch-path /path/to/agent-owned/SettingsKit-build
 ```
 
-Use `--filter SettingsSearchTests` or another affected suite for a focused check. A broad API change should cover all package tests and relevant demo consumers. Build the `Demo/SettingsKitDemo.xcodeproj` iOS target for a generic device with signing disabled when the change affects that consumer. Simulator use requires an explicit request for the current task.
+Use `--filter SettingsSearchTests` or another affected suite for a focused check. A broad API change should cover all package tests and relevant demo consumers. Build the `demo/SettingsKitDemo.xcodeproj` iOS target for a generic device with signing disabled when the change affects that consumer. Simulator use requires an explicit request for the current task.
 
 For documentation and small cosmetic changes, inspect examples and links and run `git diff --check`. Scale all checks to the change; finish coherent edits before validating and repeat only for failures, further changes, or unresolved concerns.
 

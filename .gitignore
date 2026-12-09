@@ -12,7 +12,7 @@ DerivedData/
 Icon?
 
 # Local System Settings demo captures and generated outputs
-/Demo/SystemSettingsReplica/Evidence/
-/Demo/SystemSettingsReplica/.build/
-/Demo/SystemSettingsReplica/.swiftpm/
-/Demo/SystemSettingsReplica/*.app/
+/demo/SystemSettingsReplica/Evidence/
+/demo/SystemSettingsReplica/.build/
+/demo/SystemSettingsReplica/.swiftpm/
+/demo/SystemSettingsReplica/*.app/

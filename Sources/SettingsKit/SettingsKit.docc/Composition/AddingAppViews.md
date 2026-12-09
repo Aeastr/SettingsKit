@@ -126,6 +126,6 @@ The adapter reports metadata without building hidden controls or forwarding a `S
 
 This example contributes leaf entries inside an existing page, so it needs no live destination registrations. The scope parameter is unused here; when forwarding to built-in settings content, pass that scope through to preserve its host-local registrations.
 
-The demo's `AppSettingsStorageView` uses this pattern in **Sync & Storage → Storage Overview**. Its `WorkspaceStorageEditor` contains no SettingsKit declarations. Search for “without internet” to open the page and reveal **Keep Available Offline**.
+The demo's `AppSettingsStorageView` uses this pattern in **Sync & Storage → Storage Overview**. Its `PlannerStorageEditor` contains no SettingsKit declarations. Search for “without internet” to open the page and reveal **Keep Available Offline**.
 
 To make a header’s visibility affect the navigation title, coordinate it with the app’s page presentation; see <doc:PresentingSettings>.
