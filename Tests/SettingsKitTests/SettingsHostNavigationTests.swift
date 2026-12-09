@@ -88,6 +88,42 @@ final class SettingsHostNavigationTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(second.context).canGoForward)
     }
 
+    func testRecentPagesTrackRoutesWithoutChangingBackHistory() async throws {
+        let recorder = NavigationRecorder()
+        let host = makeHost(recorder)
+        await waitFor(host) { recorder.context?.nodes.count == 2 }
+        let general = try XCTUnwrap(recorder.context?.nodes.first)
+        let keyboard = try XCTUnwrap(general.children?.first)
+        let appearance = try XCTUnwrap(recorder.context?.nodes.last)
+        let accent = try XCTUnwrap(appearance.children?.first)
+        XCTAssertTrue(try XCTUnwrap(recorder.context).recentPages.isEmpty)
+
+        XCTAssertTrue(try XCTUnwrap(recorder.context).open(SettingsDestination(pageIDs: [general.id, keyboard.id])))
+        XCTAssertTrue(try XCTUnwrap(recorder.context).open(SettingsDestination(pageIDs: [appearance.id], revealID: accent.id)))
+        await waitFor(host) { recorder.context?.recentPages.count == 2 }
+        XCTAssertEqual(recorder.context?.recentPages.map(\.id), [appearance.id, keyboard.id])
+        XCTAssertNil(recorder.context?.recentPages.first?.destination.revealID)
+        XCTAssertFalse(try XCTUnwrap(recorder.context).open(SettingsDestination(pageIDs: [UUID()])))
+        XCTAssertTrue(try XCTUnwrap(recorder.context).open(SettingsDestination(pageIDs: [general.id, keyboard.id])))
+        await waitFor(host) { recorder.context?.recentPages.first?.id == keyboard.id }
+        XCTAssertEqual(recorder.context?.recentPages.map(\.id), [keyboard.id, appearance.id])
+        XCTAssertEqual(recorder.context?.recentPages.first?.destination.pageIDs, [general.id, keyboard.id])
+        XCTAssertTrue(try XCTUnwrap(recorder.context).canGoBack)
+    }
+
+    func testMountedPagesRecordNativeNavigationVisits() async throws {
+        let recorder = NavigationRecorder()
+        let host = NSHostingView(rootView: SettingsHost(container: NavigationFixture()) { context in
+            recorder.context = context
+            return context.selectedGroup.wrappedValue?.content
+        })
+        host.frame = NSRect(x: 0, y: 0, width: 400, height: 400)
+        await waitFor(host) { recorder.context?.nodes.count == 2 }
+        let page = try XCTUnwrap(recorder.context?.nodes.first)
+        recorder.context?.selectedGroup.wrappedValue = try XCTUnwrap(recorder.context).groupConfiguration(for: page)
+        await waitFor(host) { recorder.context?.recentPages.first?.id == page.id }
+    }
+
     private func makeHost(_ recorder: NavigationRecorder) -> NSHostingView<some View> {
         let host = NSHostingView(rootView: SettingsHost(container: NavigationFixture()) { context in
             recorder.context = context

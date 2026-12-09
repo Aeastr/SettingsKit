@@ -46,6 +46,16 @@ struct DemoSettingsIcon: View {
     let color: Color
     var size: CGFloat = 28
 
+    static func color(for symbol: String) -> Color {
+        switch symbol {
+        case "person.crop.circle", "hand.raised": .blue
+        case "icloud": .cyan
+        case "paintpalette": .indigo
+        case "bell.badge": .red
+        default: .gray
+        }
+    }
+
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.52, weight: .semibold))

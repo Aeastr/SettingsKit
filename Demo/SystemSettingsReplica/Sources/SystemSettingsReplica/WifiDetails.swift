@@ -11,14 +11,17 @@ struct WifiDetailsSheet: View {
     private let tabs = ["Network", "TCP/IP", "DNS", "WINS", "802.1X", "Proxies", "Hardware"]
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
+            NavigationSplitView {
                 List(selection: $tab) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(name).fontWeight(.semibold)
                         Label(model.connectedNetwork == name ? "Connected" : "Not Connected", systemImage: "circle.fill").font(.caption).foregroundStyle(model.connectedNetwork == name ? .green : .secondary)
                     }.padding(.vertical, 6).tag("Network")
                     ForEach(Array(tabs.dropFirst()), id: \.self) { Text($0).tag($0) }
-                }.listStyle(.sidebar).frame(width: 180)
+                }.listStyle(.sidebar)
+                    .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 220)
+                    .toolbar(removing: .sidebarToggle)
+            } detail: {
                 Form {
                     switch tab {
                     case "Network":
@@ -62,15 +65,20 @@ struct WifiDetailsSheet: View {
                             Picker("MTU", selection: string("mtu", initial: "Standard (1500)")) { Text("Standard (1500)").tag("Standard (1500)"); Text("Custom").tag("Custom") }.disabled((draft["hardware"] ?? "Automatically") == "Automatically")
                         }
                     }
-                }.formStyle(.grouped).frame(maxWidth: .infinity)
+                }.formStyle(.grouped)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
             }
+            .toolbar(removing: .sidebarToggle)
             Divider()
             HStack {
                 Button("Forget This Network…") { forget = true }
                 Spacer()
                 Button("Cancel") { model.sheet = nil }.keyboardShortcut(.cancelAction)
                 Button("OK") { save(); model.sheet = nil }.keyboardShortcut(.defaultAction)
-            }.padding(16)
+            }.buttonStyle(.bordered).controlSize(.mini).padding(16)
         }
         .frame(width: 680, height: 500)
         .onAppear {

@@ -8,17 +8,17 @@ struct AppSettingsContent: SettingsContainer {
     var body: some View { AppSettingsDemo(preferences: preferences) }
 
     var settingsBody: some SettingsContent {
-        SettingsSection("Workspace") {
+        SettingsSection {
             profile
             sync
         }
-        SettingsSection("Preferences") {
+        SettingsSection {
             general
             appearance
             notifications
             privacy
         }
-        SettingsSection("Information", footer: "Changes are kept for this demo session.") {
+        SettingsSection(footer: "Changes are kept for this demo session.") {
             about
         }
     }

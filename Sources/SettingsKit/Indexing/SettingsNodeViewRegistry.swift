@@ -1,3 +1,4 @@
+import CryptoKit
 import SwiftUI
 import Observation
 
@@ -23,12 +24,11 @@ public struct SettingsContentScope {
     }
 
     static func identity(_ value: String) -> UUID {
-        var hasher = Hasher()
-        hasher.combine(value)
-        let hash = UInt64(bitPattern: Int64(hasher.finalize()))
-        let bytes = (0..<8).map { UInt8(truncatingIfNeeded: hash >> ($0 * 8)) }
+        // Swift's Hasher is seeded per process. Persisted index routes need
+        // the same identifiers in the generator and in the consuming app.
+        let bytes = Array(SHA256.hash(data: Data(value.utf8)).prefix(16))
         return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-                           0, 0, 0, 0, 0, 0, 0, 0))
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
     }
 
     static var shared: SettingsContentScope {

@@ -4,6 +4,66 @@ import XCTest
 
 final class SettingsPresentationTests: XCTestCase {
     @MainActor
+    @SettingsContentBuilder
+    private func untitledSections() -> some SettingsContent {
+        SettingsSection {
+            SettingsPage("Profile") { Text("Profile settings") }
+        }
+        SettingsSection(footer: "Applies to this device.") {
+            SettingsPage("Appearance") { Text("Appearance settings") }
+        }
+    }
+
+    @MainActor
+    func testUntitledSectionsHaveDistinctStableIdentitiesAndRetainContent() throws {
+        let registry = SettingsNodeViewRegistry()
+        let scope = SettingsContentScope(registry: registry)
+        let nodes = untitledSections().makeNodes(in: scope)
+        let rebuilt = untitledSections().makeNodes(in: scope)
+
+        XCTAssertEqual(nodes.count, 2)
+        XCTAssertEqual(Set(nodes.map(\.id)).count, 2)
+        XCTAssertEqual(nodes.map(\.id), rebuilt.map(\.id))
+        XCTAssertTrue(nodes.allSatisfy { $0.title.isEmpty && $0.kind == .section })
+        XCTAssertEqual(nodes[0].children?.map(\.title), ["Profile"])
+        XCTAssertEqual(nodes[1].children?.map(\.title), ["Appearance"])
+        XCTAssertEqual(registry.children(for: nodes[0].id)?.map(\.title), ["Profile"])
+        XCTAssertEqual(registry.children(for: nodes[1].id)?.map(\.title), ["Appearance"])
+        XCTAssertNil(nodes[0].asGroupConfiguration(registry: registry).footer)
+        XCTAssertEqual(nodes[1].asGroupConfiguration(registry: registry).footer, "Applies to this device.")
+
+        let result = try XCTUnwrap(DefaultSettingsSearch().search(nodes: nodes, query: "Appearance").first)
+        XCTAssertEqual(result.entry.title, "Appearance")
+        XCTAssertEqual(result.destination.pageIDs, [try XCTUnwrap(nodes[1].children?.first?.id)])
+        XCTAssertNotNil(registry.view(for: result.entry.id))
+    }
+
+    @MainActor
+    func testUntitledSectionsKeepSeparateRegistrationsInIncrementalIndex() {
+        let store = SettingsIndexStore()
+        store.setContent(untitledSections())
+        let nodes = store.snapshot.nodes
+
+        XCTAssertEqual(nodes.count, 2)
+        XCTAssertEqual(Set(nodes.map(\.id)).count, 2)
+        XCTAssertEqual(store.registry.children(for: nodes[0].id)?.map(\.title), ["Profile"])
+        XCTAssertEqual(store.registry.children(for: nodes[1].id)?.map(\.title), ["Appearance"])
+        XCTAssertEqual(nodes[1].asGroupConfiguration(registry: store.registry).footer, "Applies to this device.")
+    }
+
+    @MainActor
+    func testUntitledSectionAcceptsExplicitModelIdentity() throws {
+        let sections = (0..<3).map { index in
+            SettingsSection { Text("Settings") }.settingsID("section-\(index)")
+        }
+        let scope = SettingsContentScope(registry: SettingsNodeViewRegistry())
+        let nodes = sections.flatMap { $0.makeNodes(in: scope) }
+
+        XCTAssertEqual(Set(nodes.map(\.id)).count, 3)
+        XCTAssertEqual(nodes.map(\.id), (0..<3).map { SettingsContentScope.identity("section-\($0)") })
+    }
+
+    @MainActor
     func testResolvedGroupsRetainFooterWithinTheirHost() throws {
         let registry = SettingsNodeViewRegistry()
         let group = SettingsGroup("Account", .inline, footer: "Applies to all devices.") {

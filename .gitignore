@@ -10,3 +10,9 @@ DerivedData/
 
 # macOS folder icon
 Icon?
+
+# Local System Settings demo captures and generated outputs
+/Demo/SystemSettingsReplica/Evidence/
+/Demo/SystemSettingsReplica/.build/
+/Demo/SystemSettingsReplica/.swiftpm/
+/Demo/SystemSettingsReplica/*.app/

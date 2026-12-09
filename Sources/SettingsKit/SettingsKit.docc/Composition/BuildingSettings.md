@@ -6,6 +6,20 @@ Arrange settings into pages and sections, and extract reusable components. Start
 
 Use ``SettingsPage`` when selecting a row should open another screen. Use ``SettingsSection`` to group controls on the current screen. A page can contain more pages, creating nested navigation.
 
+Omit the title to create a section without a header, for example in a root settings list or sidebar:
+
+```swift
+SettingsSection {
+    SettingsPage("Profile") { ProfileSettings() }
+    SettingsPage("Sync") { SyncSettings() }
+}
+SettingsSection(footer: "Changes apply to this device.") {
+    SettingsPage("Appearance") { AppearanceSettings() }
+}
+```
+
+Untitled sections keep their grouping, footers, and searchable children. Each declaration has its own identity. When generating multiple sections from the same declaration in a loop, use `.settingsID(...)` with a stable model identifier. App-owned layouts that render node metadata should omit the header when `node.title.isEmpty`.
+
 This complete screen puts a reusable Account section between a Notifications section and an About page:
 
 ```swift

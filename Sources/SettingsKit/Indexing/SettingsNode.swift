@@ -1,7 +1,7 @@
 import Foundation
 
 /// The presentation mode for a settings group.
-public enum SettingsGroupPresentation: Sendable, Hashable {
+public enum SettingsGroupPresentation: String, Codable, Sendable, Hashable {
     /// Display the group as a navigation link that opens its content.
     case navigation
 
@@ -13,7 +13,7 @@ public enum SettingsGroupPresentation: Sendable, Hashable {
 /// Semantic metadata for a group or indexed item in a settings hierarchy.
 ///
 /// Nodes contain no SwiftUI views or presentation decoration. A ``SettingsContentScope`` associates identifiers with live content while a host builds the hierarchy.
-public enum SettingsNode: Identifiable, Hashable, @unchecked Sendable {
+public enum SettingsNode: Codable, Identifiable, Hashable, @unchecked Sendable {
     /// A group in the settings hierarchy.
     case group(
         id: UUID,

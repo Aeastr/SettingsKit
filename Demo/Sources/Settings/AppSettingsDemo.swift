@@ -58,7 +58,7 @@ private struct AppSettingsSidebar: View {
             DemoSettingsReveal(context: context) {
                 if context.isSearching {
                     List {
-                        DemoSettingsSearchResults(query: context.searchText.wrappedValue, results: context.searchResults) {
+                        DemoSettingsSearchResults(query: context.searchText.wrappedValue, results: context.searchResults, compact: true) {
                             context.open($0.destination, style: .split)
                         }
                     }
@@ -73,6 +73,9 @@ private struct AppSettingsSidebar: View {
             .demoSidebarWidth(min: 220, ideal: 240, max: 300)
             .navigationTitle("Settings")
             .searchable(text: context.searchText, placement: .sidebar, prompt: "Search settings")
+            .searchSuggestions {
+                DemoSettingsRecentPages(context: context, query: context.searchText, style: .split)
+            }
         } detail: {
             NavigationStack(path: context.navigationPath) {
                 Group {
@@ -120,12 +123,19 @@ private struct AppSettingsRoot: View {
     let context: SettingsPresentationContext
     let preferences: AppSettingsPreferences
     var usesSidebar = false
+    #if os(iOS)
+    @Environment(\.isSearching) private var searchIsFocused
+    #endif
 
     var body: some View {
         if context.isSearching {
             DemoSettingsSearchResults(query: context.searchText.wrappedValue, results: context.searchResults) {
                 context.open($0.destination, style: usesSidebar ? .split : .stack)
             }
+        } else if showsRecentPages {
+            #if os(iOS)
+            DemoSettingsRecentPages(context: context, query: context.searchText, style: .stack)
+            #endif
         } else {
             ForEach(context.nodes) { section in
                 Section {
@@ -147,7 +157,9 @@ private struct AppSettingsRoot: View {
                         }
                     }
                 } header: {
-                    Text(section.title)
+                    if !section.title.isEmpty {
+                        Text(section.title)
+                    }
                 } footer: {
                     if !usesSidebar, let footer = context.groupConfiguration(for: section)?.footer {
                         Text(footer)
@@ -155,6 +167,14 @@ private struct AppSettingsRoot: View {
                 }
             }
         }
+    }
+
+    private var showsRecentPages: Bool {
+        #if os(iOS)
+        searchIsFocused && !context.isSearching
+        #else
+        false
+        #endif
     }
 }
 
@@ -195,13 +215,7 @@ private struct AppSettingsCategoryRow: View {
     }
 
     private var color: Color {
-        switch node.systemImage {
-        case "person.crop.circle", "hand.raised": .blue
-        case "icloud": .cyan
-        case "paintpalette": .indigo
-        case "bell.badge": .red
-        default: .gray
-        }
+        DemoSettingsIcon.color(for: node.systemImage ?? "gearshape")
     }
 
     private var detail: String? {

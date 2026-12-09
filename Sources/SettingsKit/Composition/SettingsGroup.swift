@@ -30,18 +30,10 @@ public struct SettingsGroup<Content: SettingsContent>: SettingsContent, Settings
         footer: String? = nil,
         @SettingsContentBuilder content: @escaping () -> Content
     ) {
-        var hasher = Hasher()
-        hasher.combine(title)
-        hasher.combine(presentation)
-        hasher.combine(systemImage)
-        let hashValue = hasher.finalize()
-        self.id = UUID(uuid: uuid_t(
-            UInt8((hashValue >> 56) & 0xFF), UInt8((hashValue >> 48) & 0xFF),
-            UInt8((hashValue >> 40) & 0xFF), UInt8((hashValue >> 32) & 0xFF),
-            UInt8((hashValue >> 24) & 0xFF), UInt8((hashValue >> 16) & 0xFF),
-            UInt8((hashValue >> 8) & 0xFF), UInt8(hashValue & 0xFF),
-            0, 0, 0, 0, 0, 0, 0, 0
-        ))
+        // Encode fields separately so titles containing delimiters remain distinct.
+        let identityFields = [title, presentation.rawValue, systemImage]
+        let identityData = try! JSONEncoder().encode(identityFields)
+        self.id = SettingsContentScope.identity(String(decoding: identityData, as: UTF8.self))
 
         self.title = title
         self.systemImage = systemImage

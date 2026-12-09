@@ -126,6 +126,67 @@ Use `.settingsSearchEntry(isResult: false)` when you only want to hide a page or
 
 If you implement ``SettingsSearch``, check `isIncludedInSearch` before visiting a node or its children. Then check `isSearchable` to decide whether that node can have its own result. An entry explicitly marked `isResult: false` can still provide context for its children without producing its own result.
 
+## Keep changing lists outside the index
+
+Index the setting or task people are looking for, such as “Printer Settings” or “Add Printer.” Discovered printers are live choices inside that page. Keep their list in an ordinary SwiftUI child view whose `body` reads the changing data:
+
+```swift
+struct AvailablePrintersView: View {
+    let model: PrinterModel // An app-owned @Observable model and discovery service.
+
+    var body: some View {
+        ForEach(model.printers) { printer in
+            Button(printer.name) { model.select(printer) }
+        }
+    }
+}
+
+// Inside settingsBody, with the app's selection state:
+SettingsPage("Printer Settings", systemImage: "printer") {
+    Button("Add Printer") { showingPrinterPicker = true }
+        .indexed("Add Printer")
+    AvailablePrintersView(model: model)
+}
+```
+
+`AvailablePrintersView` contributes no nodes. Printers appearing, disappearing, or changing names update that view without refreshing the index. Read `model.printers` inside the child view's `body`; constructing a `ForEach(model.printers)` directly in the settings declaration would make the list an indexing dependency, even if its rows have no `.indexed(...)` modifier. SettingsKit supplies the indexing boundary; the app supplies printer discovery and selection.
+
+Other app examples follow the same pattern:
+
+- A fitness app indexes “Connect Heart Rate Monitor” while nearby sensors update only the discovery list. Apps can discover compatible Bluetooth Low Energy peripherals through Core Bluetooth with Bluetooth permission.
+- A smart-home app indexes “Add Accessory” while accessories discovered through its supported setup flow appear and disappear.
+- An audio app indexes “Audio Output” while available routes and connection status update in its route picker.
+- A download app indexes “Manage Downloads” while progress and transfer status update in the displayed view.
+
+Wi-Fi settings are a system-level analogy: index the Wi-Fi page and enable switch, while nearby networks update only the list. For app documentation and interfaces, use the discovery capabilities available to that app rather than assuming access to the system's complete Wi-Fi or Bluetooth device lists.
+
+If the app intentionally offers search for individual saved printers, accessories, or accounts, index those entries with stable model identifiers and allow their changes to update the index.
+
+`.unindexed()` controls search inclusion. It still builds semantic nodes and registrations needed by normal navigation, so a changing settings subtree marked `.unindexed()` can still trigger index work. Use an ordinary child `View` for display-only data that should contribute no indexing dependencies.
+
+## Precompute and bundle search metadata
+
+``SettingsSearchIndex`` exports a versioned JSON snapshot containing titles, terms, hierarchy, exclusions, and route identifiers. Generate it from the app's declaration in a development tool or test, then include the file in the app target's bundle resources:
+
+```swift
+// Run ahead of shipping, on the main actor, with the intended configuration.
+let index = SettingsSearchIndex(content: AppSettings().settingsBody)
+try index.write(to: outputURL)
+
+// Load once in the app's model or startup code.
+let url = Bundle.main.url(forResource: "SettingsIndex", withExtension: "json")!
+let bundledIndex = try SettingsSearchIndex(contentsOf: url)
+let results = bundledIndex.search(query: "wireless")
+```
+
+This lets an app search metadata before constructing or presenting its live settings hierarchy. The app owns loading and error handling; it can regenerate metadata from its declaration if loading fails. Search options remain available through `search(query:using:)`, for example `using: DefaultSettingsSearch(results: .pages)`.
+
+A bundled snapshot is fixed. Generate separate resources for the platform, language, and feature configuration being shipped, and regenerate them when declarations or terms change. Use live indexing for settings whose availability or search metadata depends on current app or account state. Keep dynamic display-only lists out of both forms of the index.
+
+Generated identifiers are deterministic across processes. Use `.settingsID(...)` for pages and sections and `indexed(..., tags: ..., id: ...)` for items whose identity must survive title changes; identical siblings need distinct identifiers. Custom node-building hooks must also supply repeatable IDs.
+
+A snapshot stores metadata rather than SwiftUI views, bindings, actions, or footers. An app can display its search results immediately and open their destinations through a matching live `SettingsHost` context when settings are mounted. The host still builds its live navigation registrations and maintains its own index; loading a snapshot does not replace that work. Using the snapshot for search avoids declaration traversal for that search, rather than precompiling the settings UI.
+
 ## Keep the index current
 
 Search must be able to distinguish repeated declarations. If two pages beside each other are both named Account, give each a different `.settingsID(...)`. For repeated controls, use the `id` argument of `.indexed(..., tags:, id:)`. See <doc:SettingsKitArchitecture> for an example and why these identifiers belong to the current hierarchy.
@@ -139,3 +200,12 @@ A separate runtime view owns search and navigation state, so typing a query, ope
 A custom `makeNodes(in:)` hook remains a single tracked contribution, including its nested traversal. Keep declarations and node-building methods inexpensive; load data and perform actions in your model or displayed controls. See <doc:IndexUpdates> for observation boundaries, batching, initial indexing overhead, and incremental-update costs.
 
 See <doc:PresentingSettings> for opening routes and handling reveal requests.
+
+
+## Recent pages on macOS and iOS
+
+On macOS and iOS, `SettingsPresentationContext.recentPages` provides up to eight visited pages, newest first. Successful `open` calls and navigation requests record their final page. Mounted page content also records visits from native navigation links and Back/Forward. Revisiting a page moves it to the front. The list belongs to the host's current session and uses current metadata and complete page routes; removed pages and pages excluded from search are omitted.
+
+The macOS demo displays these pages in the native search suggestion popover. Add `.searchSuggestions` after `.searchable`, and render a “Recents” section only while the query is empty. SwiftUI presents suggestions when the search field has focus. Use `context.open(result.destination, style: .split)` for sidebar navigation, then dismiss search with the `dismissSearch` environment action. Typing hides Recents and leaves the app's normal search results visible.
+
+On iOS, the demo reads SwiftUI’s `isSearching` environment value inside the searchable content. An empty, focused search field replaces the form content with Recents; typing replaces those rows with search results, and cancelling restores the settings content. Recent pages use standard category row icons and spacing on each platform.

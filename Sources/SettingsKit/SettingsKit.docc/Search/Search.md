@@ -11,6 +11,7 @@ Individual controls opt into search with an `indexed` modifier. The index contai
 ### Index and Find Settings
 
 - <doc:IndexingAndSearch>
+- ``SettingsKit/SettingsSearchIndex``
 - ``SettingsKit/SettingsNode``
 - ``SettingsKit/SettingsContentScope``
 - ``SettingsKit/SettingsTagSet``

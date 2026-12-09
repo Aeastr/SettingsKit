@@ -172,4 +172,4 @@ SettingsPage("Account") {
 
 Use `.settingsID(...)` for pages and sections. For repeated controls, use the `id` argument of `.indexed(..., tags:, id:)`. Declarations repeated inside `ForEach` need these settings identities too.
 
-Moving a declaration under a different parent changes its identifier. Generated node identifiers can also change between app launches. Save your own model identifiers for bookmarks or app routes, then find the corresponding settings in the current hierarchy.
+Generated node identifiers are deterministic across processes for the same declaration and parent scope, allowing metadata to be exported in a bundled ``SettingsSearchIndex``. Moving a declaration under a different parent changes its identifier; changing an implicit identity input such as its title can also change it. Save your own model identifiers for bookmarks or app routes, then find the corresponding settings in the current hierarchy.

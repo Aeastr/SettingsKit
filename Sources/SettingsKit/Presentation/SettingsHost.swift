@@ -89,6 +89,9 @@ private struct SettingsHostRuntime<Body: View>: View {
     let onNavigationResult: (@MainActor (SettingsNavigationRequest, Bool) -> Void)?
     let makeBody: (SettingsPresentationContext) -> Body
 
+    #if os(macOS) || os(iOS)
+    @State private var recentPages = SettingsRecentPages()
+    #endif
     @State private var searchText: String
     @State private var revealRequest: SettingsRevealRequest?
     @State private var navigationPath = NavigationPath()
@@ -121,6 +124,11 @@ private struct SettingsHostRuntime<Body: View>: View {
         let nodes = snapshot.nodes
         let registry = index.registry
         let results = searchResults(in: nodes)
+        #if os(macOS) || os(iOS)
+        let recentResults = recentPages.results(in: nodes)
+        #else
+        let recentResults: [SettingsSearchResult] = []
+        #endif
         let rootContent = AnyView(
             snapshot.rootContent
                 .environment(\.settingsNodeViewRegistry, registry)
@@ -133,6 +141,7 @@ private struct SettingsHostRuntime<Body: View>: View {
                 selectedGroup: $selectedGroup,
                 nodes: nodes,
                 searchResults: results,
+                recentPages: recentResults,
                 rootContent: rootContent,
                 revealRequest: revealRequest,
                 navigationActions: navigationActions,
@@ -154,6 +163,11 @@ private struct SettingsHostRuntime<Body: View>: View {
         .environment(\.settingsNodeViewRegistry, registry)
         .environment(\.settingsDestinationViewRegistry, registry)
         .environment(\.settingsNavigationActions, navigationActions)
+        #if os(macOS) || os(iOS)
+        .environment(\.settingsPageVisit) { id in
+            recordRecentPage(id, in: nodes)
+        }
+        #endif
         .onChange(of: location) { previous, next in
             record(next, after: previous)
         }
@@ -172,6 +186,9 @@ private struct SettingsHostRuntime<Body: View>: View {
             onNavigationResult?(navigationRequest, false)
             return
         }
+        #if os(macOS) || os(iOS)
+        if let page = destinations.last { recordRecentPage(page.id, in: nodes) }
+        #endif
         revealRequest = nil
         var path = NavigationPath()
         for destination in destinations.dropFirst() {
@@ -188,6 +205,9 @@ private struct SettingsHostRuntime<Body: View>: View {
         registry: SettingsNodeViewRegistry
     ) -> Bool {
         guard let pages = destination.resolve(in: nodes) else { return false }
+        #if os(macOS) || os(iOS)
+        if let page = pages.last { recordRecentPage(page.id, in: nodes) }
+        #endif
         let configurations = pages.map { $0.asGroupConfiguration(registry: registry) }
         var path = NavigationPath()
         let pathPages = style == .split ? Array(configurations.dropFirst()) : configurations
@@ -199,6 +219,20 @@ private struct SettingsHostRuntime<Body: View>: View {
         searchText = ""
         return true
     }
+
+    #if os(macOS) || os(iOS)
+    private func recordRecentPage(_ id: UUID, in nodes: [SettingsNode]) {
+        func containsPage(_ nodes: [SettingsNode]) -> Bool {
+            nodes.contains { node in
+                node.isIncludedInSearch && (
+                    (node.id == id && node.kind == .page && node.isSearchable)
+                    || containsPage(node.children ?? [])
+                )
+            }
+        }
+        if containsPage(nodes) { recentPages.record(id) }
+    }
+    #endif
 
     private func searchResults(in nodes: [SettingsNode]) -> [SettingsSearchResult] {
         guard !searchText.isEmpty else { return [] }

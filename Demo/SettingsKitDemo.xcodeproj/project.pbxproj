@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		53A100000000000000000001 /* icon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 53A100000000000000000004 /* icon.icon */; };
+		53A100000000000000000002 /* icon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 53A100000000000000000004 /* icon.icon */; };
+		53A100000000000000000003 /* icon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 53A100000000000000000004 /* icon.icon */; };
 		2DF8F67A2ECB645D00843178 /* SettingsKitDemoWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 2DF8F6792ECB645D00843178 /* SettingsKitDemoWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2DF8F6AB2ECB659E00843178 /* SettingsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2DF8F6AA2ECB659E00843178 /* SettingsKit */; };
 		DFA8673A0677C29373B338A4 /* SettingsKit in Frameworks */ = {isa = PBXBuildFile; productRef = A3312EA1728BA1C83C1377EF /* SettingsKit */; };
@@ -37,6 +40,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		53A100000000000000000004 /* icon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.icon; name = icon.icon; path = ../Resources/icon/icon.icon; sourceTree = SOURCE_ROOT; };
 		1E4CBF1BBD860C0B17DAC096 /* SettingsKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SettingsKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DF8F6742ECB645D00843178 /* SettingsKitDemoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SettingsKitDemoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DF8F6792ECB645D00843178 /* SettingsKitDemoWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SettingsKitDemoWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -83,6 +87,7 @@
 			children = (
 				6FF5E39785BC653E9A2EA676 /* Packages */,
 				2DF8F6932ECB652800843178 /* Sources */,
+				53A100000000000000000004 /* icon.icon */,
 				2DF8F67D2ECB645D00843178 /* SettingsKitDemoWatch Watch App */,
 				8A10141E7A2B48FC180AA537 /* Products */,
 				2DF8F6A92ECB659E00843178 /* Frameworks */,
@@ -166,6 +171,7 @@
 			buildPhases = (
 				7C1F75D1041CE9291E7DF0D1 /* Sources */,
 				CC4BAD2F04FA48A0317783FF /* Frameworks */,
+				53A100000000000000000005 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -224,10 +230,19 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		53A100000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				53A100000000000000000001 /* icon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2DF8F6722ECB645D00843178 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				53A100000000000000000002 /* icon.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -235,6 +250,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				53A100000000000000000003 /* icon.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -269,6 +285,7 @@
 		2DF8F6842ECB645E00843178 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_STYLE = Automatic;
@@ -295,6 +312,7 @@
 		2DF8F6852ECB645E00843178 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_STYLE = Automatic;
@@ -317,7 +335,7 @@
 		2DF8F6872ECB645E00843178 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -360,7 +378,7 @@
 		2DF8F6882ECB645E00843178 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -455,7 +473,7 @@
 		A0EB0BEB05C04BD40DACD938 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 3ST82B3Y8M;
 				ENABLE_APP_SANDBOX = YES;
@@ -547,7 +565,7 @@
 		CB03587D11726C613D2DEA67 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = icon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = 3ST82B3Y8M;
 				ENABLE_APP_SANDBOX = YES;

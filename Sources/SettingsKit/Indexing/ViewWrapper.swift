@@ -87,15 +87,6 @@ struct ViewWrapper: SettingsContent, SettingsContentIdentityProviding {
     }
 
     nonisolated private static func stableID(title: String?, tags: [String]) -> UUID {
-        var hasher = Hasher()
-        hasher.combine(title ?? tags.first)
-        let hashValue = hasher.finalize()
-        return UUID(uuid: uuid_t(
-            UInt8((hashValue >> 56) & 0xFF), UInt8((hashValue >> 48) & 0xFF),
-            UInt8((hashValue >> 40) & 0xFF), UInt8((hashValue >> 32) & 0xFF),
-            UInt8((hashValue >> 24) & 0xFF), UInt8((hashValue >> 16) & 0xFF),
-            UInt8((hashValue >> 8) & 0xFF),  UInt8(hashValue & 0xFF),
-            0, 0, 0, 0, 0, 0, 0, 0
-        ))
+        SettingsContentScope.identity(title ?? tags.first ?? "")
     }
 }

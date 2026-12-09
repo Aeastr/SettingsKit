@@ -23,6 +23,14 @@ public struct SettingsPresentationContext: @unchecked Sendable {
     /// The ordered results for the current search query.
     public let searchResults: [SettingsSearchResult]
 
+    #if os(macOS) || os(iOS)
+    /// Up to eight recently visited pages, newest first, for this host's session.
+    /// Includes successful routes and mounted page content, including native links
+    /// and Back/Forward. Removed pages and pages excluded from search are omitted.
+    /// Render these as suggestions when an empty search field has focus.
+    public let recentPages: [SettingsSearchResult]
+    #endif
+
     /// The unfiltered, live settings hierarchy.
     public let rootContent: AnyView
 
@@ -41,6 +49,7 @@ public struct SettingsPresentationContext: @unchecked Sendable {
         selectedGroup: Binding<SettingsGroupConfiguration?>,
         nodes: [SettingsNode],
         searchResults: [SettingsSearchResult],
+        recentPages: [SettingsSearchResult] = [],
         rootContent: AnyView,
         revealRequest: SettingsRevealRequest? = nil,
         navigationActions: SettingsNavigationActions = .unavailable,
@@ -55,6 +64,9 @@ public struct SettingsPresentationContext: @unchecked Sendable {
         self.selectedGroup = selectedGroup
         self.nodes = nodes
         self.searchResults = searchResults
+        #if os(macOS) || os(iOS)
+        self.recentPages = recentPages
+        #endif
         self.rootContent = rootContent
         self.revealRequest = revealRequest
         self.navigationActions = navigationActions

@@ -37,10 +37,17 @@ struct RegisteredSettingsNodeContent: View {
 
     @Environment(\.settingsDestinationViewRegistry) private var currentRegistry
 
+    #if os(macOS) || os(iOS)
+    @Environment(\.settingsPageVisit) private var recordVisit
+    #endif
+
     @ViewBuilder
     var body: some View {
         if let content = (currentRegistry ?? registry).view(for: id) {
             content
+                #if os(macOS) || os(iOS)
+                .onAppear { recordVisit?(id) }
+                #endif
         } else {
             Text("Content not available")
                 .foregroundStyle(.secondary)

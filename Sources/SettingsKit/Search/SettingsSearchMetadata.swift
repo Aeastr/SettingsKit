@@ -1,13 +1,13 @@
 import Foundation
 
 /// The meaning of an indexed entry, independent of its visual layout.
-public enum SettingsEntryKind: Sendable, Hashable {
+public enum SettingsEntryKind: String, Codable, Sendable, Hashable {
     case page, section, setting, action
 }
 
 /// App-authored discovery information. Terms can include synonyms, task phrases,
 /// and picker choices without turning those choices into separate results.
-public struct SettingsSearchMetadata: Sendable, Hashable {
+public struct SettingsSearchMetadata: Codable, Sendable, Hashable {
     public var title: String?
     public var systemImage: String?
     public var terms: [String]
@@ -38,7 +38,7 @@ public enum SettingsSearchResultMode: Sendable, Hashable {
 
 /// Where selecting a result leads. Apps can also choose a destination per row
 /// using `SettingsSearchMatch.destination(for:)`.
-public enum SettingsSearchSelection: Sendable, Hashable {
+public enum SettingsSearchSelection: String, Codable, Sendable, Hashable {
     /// Open a page's destination; reveal other entries in their containing page.
     case destination
     /// Open the page containing the entry, without scrolling to it.

@@ -208,7 +208,7 @@
       },
       "shadow" : {
         "kind" : "layer-color",
-        "opacity" : 0.46
+        "opacity" : 0.2
       },
       "specular" : true,
       "translucency" : {

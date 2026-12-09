@@ -42,7 +42,7 @@ A separate SwiftUI runtime view owns search text, navigation, selected pages, an
 
 | Change | Work performed |
 | --- | --- |
-| Edit a value read only by a displayed control | SwiftUI updates the control. |
+| Edit a value read only by a displayed control or an ordinary child view (for example, discovered printers) | SwiftUI updates that view without refreshing the index. |
 | Type or clear a search query | The runtime updates results using the current snapshot; clearing skips search. |
 | Navigate or complete a reveal request | The runtime updates interaction state using the current snapshot. |
 | Change an observable value read by a page’s content builder or a `ForEach` element | Reevaluate that branch and its descendants, update their registrations, and recombine ancestor metadata. |
@@ -50,6 +50,8 @@ A separate SwiftUI runtime view owns search text, navigation, selected pages, an
 | Supply an updated container from a parent view | Start a fresh root declaration, preserving the runtime’s search and navigation state. |
 
 A rebuilt parent supplies new child declarations, so its descendants are reevaluated conservatively. The engine does not compare arbitrary SwiftUI view values or closure captures to guess whether new inputs are equivalent. A change read at the root can therefore still rebuild the whole index. Ordinary SwiftUI parent updates continue to support state and model wrappers that are not observed by `withObservationTracking`.
+
+See <doc:IndexingAndSearch> for a printer discovery example and bundled search snapshots. Search exclusion through `.unindexed()` retains semantic traversal for navigation; a separate ordinary child view keeps display-only list reads outside that traversal.
 
 ## Custom semantic content
 

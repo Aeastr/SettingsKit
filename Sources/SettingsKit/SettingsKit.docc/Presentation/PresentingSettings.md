@@ -89,7 +89,7 @@ Form { context.rootContent }
     }
 ```
 
-Place this inside the host’s content closure and your navigation container. On macOS, Back and Forward replace the native stack Back button and remain visible but disabled when unavailable. On iOS, native Back and swipe navigation remain; the modifier adds only Forward at the top leading edge. Forward is hidden when unavailable, with visibility state updated inside `withAnimation`, respecting Reduce Motion.
+Place this inside the host’s content closure and your navigation container. On macOS, Back and Forward replace the native stack Back button and remain visible but disabled when unavailable. On iOS, native Back and swipe navigation remain. To add Forward at the top leading edge, use `.settingsNavigationControls(showsForward: true)` on the root screen and each destination. On iOS, Forward is hidden when unavailable, with visibility state updated inside `withAnimation`, respecting Reduce Motion.
 
 A visit includes the selected category or tab and its nested navigation path. Native Back and swipe navigation preserve Forward history. Opening a new destination after going back replaces the forward branch. The initial category in a split presentation replaces the empty detail state. Restoring a visit clears the search query and pending reveal command.
 

@@ -5,6 +5,32 @@ import XCTest
 
 @MainActor
 final class SettingsIncrementalIndexTests: XCTestCase {
+    func testDisplayOnlyNetworkListChangesDoNotRefreshIndex() async throws {
+        let model = NearbyNetworks()
+        let counts = BranchCounts()
+        let store = SettingsIndexStore()
+        store.setContent(SettingsPage("Wi-Fi") {
+            let _ = counts.record("wifi")
+            Text("Enabled").indexed("Wi-Fi Enabled")
+            NearbyNetworkRows(model: model)
+        })
+        let page = try XCTUnwrap(store.snapshot.nodes.first)
+        XCTAssertEqual(page.children?.map(\.title), ["Wi-Fi Enabled"])
+        let published = expectation(description: "Display-only data must not publish an index")
+        published.isInverted = true
+        withObservationTracking {
+            _ = store.snapshot
+        } onChange: {
+            published.fulfill()
+        }
+        model.names = ["Home", "Guest"]
+        model.names = ["Guest"]
+        await fulfillment(of: [published], timeout: 0.05)
+        XCTAssertEqual(counts.values["wifi"], 1)
+        XCTAssertTrue(DefaultSettingsSearch().search(nodes: store.snapshot.nodes, query: "Guest").isEmpty)
+        XCTAssertEqual(DefaultSettingsSearch().search(nodes: store.snapshot.nodes, query: "Wi-Fi").first?.entry.id, page.id)
+    }
+
     func testBuiltInPageBuildersTrackTheirOwnDependencies() async throws {
         let left = BranchModel("Left")
         let right = BranchModel("Right")
@@ -238,5 +264,17 @@ private struct ConditionalSemanticContent: SettingsContent {
     func makeNodes(in scope: SettingsContentScope) -> [SettingsNode] {
         counts.record("conditional")
         return Text("Value").indexed(model.useAlternate ? model.alternate : model.primary).makeNodes(in: scope)
+    }
+}
+
+@MainActor @Observable
+private final class NearbyNetworks {
+    var names: [String] = []
+}
+
+private struct NearbyNetworkRows: View {
+    let model: NearbyNetworks
+    var body: some View {
+        ForEach(model.names, id: \.self) { Text($0) }
     }
 }
