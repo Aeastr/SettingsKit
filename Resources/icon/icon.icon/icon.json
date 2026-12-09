@@ -1,73 +1,219 @@
 {
-  "fill" : {
-    "automatic-gradient" : "display-p3:0.12920,0.17008,0.42957,1.00000"
-  },
+  "features" : [
+    "refractivity",
+    "specular-location"
+  ],
+  "fill" : "system-light",
   "groups" : [
     {
-      "blur-material" : 0.15,
+      "hidden" : true,
       "layers" : [
         {
-          "fill" : {
-            "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
-          },
-          "image-name-specializations" : [
-            {
-              "value" : "􀍟.svg"
-            },
-            {
-              "idiom" : "square",
-              "value" : "􀍟.svg"
-            }
-          ],
-          "name" : "􀍟",
-          "position-specializations" : [
-            {
-              "idiom" : "square",
-              "value" : {
-                "scale" : 1.19,
-                "translation-in-points" : [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.6
-      }
-    },
-    {
-      "layers" : [
-        {
-          "fill" : {
-            "solid" : "extended-gray:1.00000,1.00000"
-          },
-          "image-name" : "Grid.png",
-          "name" : "Grid",
-          "opacity" : 0.2,
+          "fill" : "system-light",
+          "glass" : false,
+          "image-name" : "toggle-on-knob.svg",
+          "name" : "Top knob",
           "position" : {
             "scale" : 1,
             "translation-in-points" : [
-              0,
-              0
+              118,
+              -210
             ]
           }
         }
       ],
+      "name" : "Top knob",
+      "position" : {
+        "scale" : 0.91,
+        "translation-in-points" : [
+          0,
+          0
+        ]
+      },
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0
+      },
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "blur-material" : 0.5,
+      "hidden" : true,
+      "layers" : [
+        {
+          "fill" : {
+            "solid" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+          },
+          "glass" : true,
+          "image-name" : "toggle-on-track.svg",
+          "name" : "Top track",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              -210
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "name" : "Top track",
+      "position" : {
+        "scale" : 0.91,
+        "translation-in-points" : [
+          0,
+          0
+        ]
+      },
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : true,
+        "strength" : 0.5
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.46
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "blur-material" : 0,
+      "layers" : [
+        {
+          "blend-mode" : "screen",
+          "fill" : "system-light",
+          "glass" : true,
+          "image-name" : "toggle-off-knob.svg",
+          "name" : "Bottom knob",
+          "opacity" : 0.25,
+          "position" : {
+            "scale" : 1.68,
+            "translation-in-points" : [
+              135,
+              210
+            ]
+          }
+        }
+      ],
+      "name" : "Bottom knob",
+      "position" : {
+        "scale" : 0.94,
+        "translation-in-points" : [
+          -56.8324,
+          -197.4
+        ]
+      },
+      "refractivity" : {
+        "depth" : 0.25375,
+        "enabled" : true,
+        "strength" : 0.1776953125
+      },
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 2
       },
+      "specular" : "inside",
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 1
+      }
+    },
+    {
+      "blur-material" : 0.5,
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-gray:0.25000,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:0.75000,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "extended-gray:1.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "toggle-off-track.svg",
+          "name" : "Bottom track outer",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              210
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-gray:0.25000,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:0.75000,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "extended-gray:1.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "toggle-off-track-inset.svg",
+          "name" : "Bottom track inset",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              210
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "name" : "Bottom track",
+      "position" : {
+        "scale" : 0.94,
+        "translation-in-points" : [
+          -56.8324,
+          -197.4
+        ]
+      },
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : true,
+        "strength" : 0.5
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.46
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
       }
     }
   ],

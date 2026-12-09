@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="300" viewBox="0 0 680 300">
+  <!-- Curved shoulders lead into a 234-point-high capsule beneath the glass.
+       The full-height left end overlaps beneath the outer track. -->
+  <path d="
+    M 150 0 H 214.367
+    C 198 12 178 33 230 33
+    H 530
+    A 117 117 0 0 1 647 150
+    A 117 117 0 0 1 530 267
+    H 230
+    C 178 267 198 288 214.367 300
+    H 150
+    A 150 150 0 0 1 0 150
+    A 150 150 0 0 1 150 0 Z
+  "/>
+</svg>
