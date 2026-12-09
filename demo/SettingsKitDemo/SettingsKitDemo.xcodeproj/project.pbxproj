@@ -40,11 +40,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		53A100000000000000000004 /* icon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.icon; name = icon.icon; path = ../assets/icon/icon.icon; sourceTree = SOURCE_ROOT; };
+		53A100000000000000000004 /* icon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.icon; name = icon.icon; path = ../../assets/icon/icon.icon; sourceTree = SOURCE_ROOT; };
 		1E4CBF1BBD860C0B17DAC096 /* SettingsKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SettingsKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DF8F6742ECB645D00843178 /* SettingsKitDemoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SettingsKitDemoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DF8F6792ECB645D00843178 /* SettingsKitDemoWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SettingsKitDemoWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B41B1556826471979A14DC9B /* SettingsKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SettingsKit; path = ..; sourceTree = SOURCE_ROOT; };
+		B41B1556826471979A14DC9B /* SettingsKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SettingsKit; path = ../..; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -58,7 +58,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		2DF8F67D2ECB645D00843178 /* SettingsKitDemoWatch Watch App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "SettingsKitDemoWatch Watch App"; sourceTree = "<group>"; };
+		2DF8F67D2ECB645D00843178 /* SettingsKitDemoWatch Watch App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Watch; sourceTree = "<group>"; };
 		2DF8F6932ECB652800843178 /* Sources */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2DF8F69A2ECB652800843178 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Sources; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -217,7 +217,7 @@
 			mainGroup = 2461118CC9CD34793D2DC2CE;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				982AF124BEE1EBD4F00A2135 /* XCLocalSwiftPackageReference "..//" */,
+				982AF124BEE1EBD4F00A2135 /* XCLocalSwiftPackageReference "../.." */,
 			);
 			projectDirPath = "";
 			projectRoot = "";
@@ -633,9 +633,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		982AF124BEE1EBD4F00A2135 /* XCLocalSwiftPackageReference "..//" */ = {
+		982AF124BEE1EBD4F00A2135 /* XCLocalSwiftPackageReference "../.." */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = "..//";
+			relativePath = "../..";
 		};
 /* End XCLocalSwiftPackageReference section */
 

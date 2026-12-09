@@ -101,7 +101,7 @@ For custom buttons or other platforms, use ``SettingsPresentationContext/canGoBa
 
 In a `NavigationSplitView`, bind the sidebar's selection to `context.selectedGroup` and use `context.navigationPath` for the detail's nested stack. Clear the nested path when the user selects a different sidebar page. Render the selected configuration's `content` inside the detail hierarchy.
 
-The [demo sidebar](https://github.com/Aeastr/SettingsKit/blob/main/demo/Sources/Settings/AppSettingsDemo.swift) shows this wiring. It gives the detail content `.id(group.id)` so changing the selected page starts a new detail view lifetime. That also resets local detail state; keep values that should survive page changes in the app's model.
+The [demo sidebar](https://github.com/Aeastr/SettingsKit/blob/main/demo/SettingsKitDemo/Sources/Settings/AppSettingsDemo.swift) shows this wiring. It gives the detail content `.id(group.id)` so changing the selected page starts a new detail view lifetime. That also resets local detail state; keep values that should survive page changes in the app's model.
 
 If a revisited control displays an old value, compare it with the model after changing a value, opening another page, and returning. Repeat through search and any other window or tab that shares the model. If the model has the new value but the control shows the old one, check that the detail reads the same model instance and that its `.id(...)` changes when a different sidebar page is selected. See <doc:SettingsKitArchitecture> for why page content is looked up when the page opens.
 
@@ -109,7 +109,7 @@ If a revisited control displays an old value, compare it with the model after ch
 
 The demo’s macOS Settings window shows the same pages in a native `TabView`, with icons and labels across the top. Its main window keeps the sidebar presentation. Both use the same settings model and declarations.
 
-[AppSettingsTabs](https://github.com/Aeastr/SettingsKit/blob/main/demo/Sources/Settings/AppSettingsTabs.swift) uses `context.selectedGroup` to select the root tab and `context.navigationPath` for pages opened within it. Selecting a tab opens its root page with `.split` route handling; any nested pages use that tab’s navigation stack. The tabbed presentation omits search.
+[AppSettingsTabs](https://github.com/Aeastr/SettingsKit/blob/main/demo/SettingsKitDemo/Sources/Settings/AppSettingsTabs.swift) uses `context.selectedGroup` to select the root tab and `context.navigationPath` for pages opened within it. Selecting a tab opens its root page with `.split` route handling; any nested pages use that tab’s navigation stack. The tabbed presentation omits search.
 
 ## Scroll to the matched setting
 

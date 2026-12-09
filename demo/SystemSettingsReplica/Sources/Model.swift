@@ -59,7 +59,7 @@ final class ReplicaModel {
     init(defaults: UserDefaults = UserDefaults.standard, pages: [ReplicaPage]? = nil) {
         self.defaults = defaults
         if let pages { self.pages = pages } else {
-            let url = Bundle.module.url(forResource: "Catalog", withExtension: "json")!
+            let url = Bundle.main.url(forResource: "Catalog", withExtension: "json")!
             do { self.pages = try JSONDecoder().decode([ReplicaPage].self, from: Data(contentsOf: url)) }
             catch { fatalError("The bundled settings catalog could not be loaded: \(error)") }
         }

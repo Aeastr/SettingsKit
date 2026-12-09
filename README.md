@@ -25,7 +25,7 @@
 
 ![Placeholder for an app-owned settings screen](assets/documentation/settings-screen.svg)
 
-Explore the [demo app](demo/README.md) for an example of navigation and search.
+Explore the [demo apps](demo/README.md) for an example of navigation and search.
 
 ## Installation
 
