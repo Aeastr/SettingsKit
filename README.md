@@ -21,7 +21,7 @@
 
 ![Placeholder for an app-owned settings screen](Resources/Documentation/settings-screen.svg)
 
-See the [demo and example flows](Demo/README.md) for navigation and search previews.
+Explore the [demo app](Demo/README.md) for an example of navigation and search.
 
 ## Installation
 
@@ -32,30 +32,6 @@ Add SettingsKit with Swift Package Manager:
 ```
 
 Add the `SettingsKit` product to your app target.
-
-<details>
-<summary>Using a coding agent</summary>
-
-Point your agent to the [documentation catalog](Sources/SettingsKit/SettingsKit.docc/SettingsKit.md) and [examples](Demo/README.md). The guides are Markdown files; API documentation lives beside the declarations in [Sources/SettingsKit](Sources/SettingsKit).
-
-You can start with this prompt:
-
-```text
-Help me integrate SettingsKit into this project.
-
-Identify the package version or commit we use, then read its README,
-DocC guides, public API documentation, and relevant examples at that revision.
-
-Keep settings values, persistence, validation, navigation, and appearance
-owned by the app. Use SettingsKit for the settings hierarchy, indexing,
-and search. Preserve stable identities and follow the documented search
-and navigation contracts.
-
-Adapt the integration to the project's existing structure and follow its
-validation instructions.
-```
-
-</details>
 
 ## Usage
 
