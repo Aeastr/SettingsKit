@@ -23,7 +23,11 @@
 
 ## Preview
 
-![Placeholder for an app-owned settings screen](assets/documentation/settings-screen.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/preview-light.png">
+  <img src="assets/preview-light.png" alt="SettingsKit Planner demo settings on Apple Watch, Mac, and iPhone" width="1500">
+</picture>
 
 Explore the [demo apps](demo/README.md) for an example of navigation and search.
 
