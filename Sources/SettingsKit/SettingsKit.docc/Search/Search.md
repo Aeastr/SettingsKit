@@ -1,27 +1,28 @@
 # Search
 
-Make controls discoverable and render search results with their live bindings.
-
-@Options {
-    @TopicsVisualStyle(detailedGrid)
-}
+Make settings discoverable and take people to their normal settings pages.
 
 ## Overview
 
-Individual controls opt into search with an `indexed` modifier. The index contains metadata; each host resolves results to live views. Excluded subtrees remain available through normal navigation.
+Individual controls opt into search with an `indexed` modifier. The index contains metadata; results identify subjects and routes to their normal pages. Excluded subtrees remain available through normal navigation.
 
 ## Topics
 
 ### Index and Find Settings
 
 - <doc:IndexingAndSearch>
+- ``SettingsKit/SettingsSearchIndex``
 - ``SettingsKit/SettingsNode``
 - ``SettingsKit/SettingsContentScope``
 - ``SettingsKit/SettingsTagSet``
 
-### Match and Render Results
+### Match and Open Results
 
 - ``SettingsKit/SettingsSearch``
 - ``SettingsKit/DefaultSettingsSearch``
 - ``SettingsKit/SettingsSearchResult``
-- ``SettingsKit/SettingsSearchResults``
+- ``SettingsKit/SettingsSearchMatch``
+- ``SettingsKit/SettingsDestination``
+- ``SettingsKit/SettingsSearchScope``
+- ``SettingsKit/SettingsSearchResultMode``
+- ``SettingsKit/SettingsSearchSelection``

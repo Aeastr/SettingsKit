@@ -1,258 +1,126 @@
-import SwiftUI
+import Foundation
 
-/// The built-in settings search with normalized relevance scoring.
-///
-/// Exact title matches rank above prefixes, substrings, and tag matches. Results with equal scores retain their declaration order. See <doc:IndexingAndSearch> for the indexing model.
+/// Searches metadata at any depth and returns navigation data for app-owned UI.
+/// Matching scope, result granularity, and selection behaviour are independent.
 public struct DefaultSettingsSearch: SettingsSearch {
-    /// Creates the default settings search.
-    public init() {}
+    public let scope: SettingsSearchScope
+    public let results: SettingsSearchResultMode
+    public let selection: SettingsSearchSelection
+    public let rootTitle: String
 
-    /// Searches and relevance-sorts a settings metadata hierarchy.
-    ///
-    /// - Parameters:
-    ///   - nodes: The root metadata nodes to traverse.
-    ///   - query: The text to match against titles and tags.
-    /// - Returns: Deduplicated results ordered by relevance and declaration.
+    public init(scope: SettingsSearchScope = .all,
+                results: SettingsSearchResultMode = .matches,
+                selection: SettingsSearchSelection = .destination,
+                rootTitle: String = "Settings") {
+        self.scope = scope
+        self.results = results
+        self.selection = selection
+        self.rootTitle = rootTitle
+    }
+
     public func search(nodes: [SettingsNode], query: String) -> [SettingsSearchResult] {
-        var results: [SettingsSearchResult] = []
-        var orderIndex = 0
-        searchNodes(nodes, query: query.lowercased(), results: &results, orderIndex: &orderIndex)
+        search(nodes: nodes, query: query, within: nil)
+    }
 
-        // Collapse matches under the same destination while preserving every
-        // matched indexed control for custom result renderers.
-        var seenIDs: [UUID: SettingsSearchResult] = [:]
-        for result in results {
-            let id = result.group.id
-            let score = matchScore(for: result.group, query: query.lowercased())
-
-            if let existing = seenIDs[id] {
-                let existingScore = matchScore(for: existing.group, query: query.lowercased())
-                let preferred = score > existingScore ? result : existing
-                let matchedItems = (existing.matchedItems + result.matchedItems).reduce(into: [SettingsNode]()) { items, item in
-                    guard !items.contains(where: { $0.id == item.id }) else { return }
-                    items.append(item)
+    /// Limits matches to a page's descendants while retaining complete routes
+    /// and breadcrumbs from the full index. Do not pass an isolated subtree.
+    public func search(nodes: [SettingsNode], query: String, within pageID: UUID?) -> [SettingsSearchResult] {
+        let query = normalized(query)
+        guard !query.isEmpty else { return [] }
+        var matches: [SettingsSearchMatch] = []
+        var order = 0
+        func visit(_ nodes: [SettingsNode], ancestors: [SettingsNode]) {
+            for node in nodes {
+                guard node.isIncludedInSearch else { continue }
+                let index = order
+                order += 1
+                if node.isSearchable && (scope == .all || node.kind == .page)
+                    && (pageID == nil || ancestors.contains { $0.id == pageID }) {
+                    let score = score(node, ancestors: ancestors, query: query)
+                    if score > 0 {
+                        matches.append(SettingsSearchMatch(entry: node, ancestors: ancestors,
+                                                           score: score, orderIndex: index))
+                    }
                 }
+                visit(node.children ?? [], ancestors: ancestors + [node])
+            }
+        }
+        visit(nodes, ancestors: [])
+        matches.sort { $0.score == $1.score ? $0.orderIndex < $1.orderIndex : $0.score > $1.score }
 
-                seenIDs[id] = SettingsSearchResult(
-                    group: preferred.group,
-                    matchedItems: matchedItems,
-                    isNavigation: existing.isNavigation || result.isNavigation,
-                    orderIndex: min(existing.orderIndex, result.orderIndex),
-                    parentGroup: preferred.parentGroup ?? existing.parentGroup ?? result.parentGroup
-                )
+        // Root controls also have a containing page, even though the root is not
+        // an explicit node in the declaration. It has no navigation route.
+        let root = SettingsNode.group(id: UUID(uuidString: "00000000-0000-0000-0000-000000000000")!,
+                                      title: rootTitle, tags: [], presentation: .navigation, children: [])
+        var grouped: [UUID: [SettingsSearchMatch]] = [:]
+        var subjects: [UUID: (SettingsNode, [SettingsNode])] = [:]
+        var orderedIDs: [UUID] = []
+        for match in matches {
+            let entry: SettingsNode
+            let ancestors: [SettingsNode]
+            if results == .pages && match.entry.kind != .page {
+                entry = match.containingPage ?? root
+                ancestors = match.ancestors.prefix { $0.id != entry.id }.map { $0 }
+                // With no containing page, the result is the settings root.
+                subjects[entry.id] = (entry, match.containingPage == nil ? [] : ancestors)
             } else {
-                seenIDs[id] = result
+                entry = match.entry
+                ancestors = match.ancestors
+                subjects[entry.id] = (entry, ancestors)
             }
+            if grouped[entry.id] == nil { orderedIDs.append(entry.id) }
+            grouped[entry.id, default: []].append(match)
         }
-
-        let uniqueResults = Array(seenIDs.values)
-
-        // Sort results by match quality, then by original order, then alphabetically
-        return uniqueResults.sorted { lhs, rhs in
-            let lhsScore = matchScore(for: lhs.group, query: query.lowercased())
-            let rhsScore = matchScore(for: rhs.group, query: query.lowercased())
-            if lhsScore == rhsScore {
-                // Same score: preserve original order
-                if lhs.orderIndex == rhs.orderIndex {
-                    // Same position (shouldn't happen): sort alphabetically
-                    return lhs.group.title < rhs.group.title
-                }
-                return lhs.orderIndex < rhs.orderIndex
+        return orderedIDs.compactMap { id in
+            guard let (entry, ancestors) = subjects[id], let matches = grouped[id], let best = matches.first else { return nil }
+            let policy = best.entry.searchMetadata.selection ?? selection
+            let destination: SettingsDestination
+            if results == .pages && policy == .destination && best.entry.searchMetadata.selection == nil {
+                destination = id == root.id ? SettingsDestination(pageIDs: [])
+                    : SettingsSearchMatch(entry: entry, ancestors: ancestors, score: best.score,
+                                          orderIndex: best.orderIndex).destination()
+            } else {
+                destination = best.destination(for: policy)
             }
-            return lhsScore > rhsScore
+            return SettingsSearchResult(entry: entry, breadcrumbs: ancestors,
+                                        destination: destination, matches: matches)
         }
     }
 
-    private func normalize(_ text: String) -> String {
-        text.lowercased()
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "&", with: "")
-            .replacingOccurrences(of: "-", with: "")
-            .replacingOccurrences(of: "_", with: "")
+    private func normalized(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }.joined(separator: " ")
     }
 
-    private func matchScore(for node: SettingsNode, query: String) -> Int {
-        let title = node.title
-        let normalizedTitle = normalize(title)
-        let normalizedQuery = normalize(query)
+    private func score(_ node: SettingsNode, ancestors: [SettingsNode], query: String) -> Int {
+        let title = normalized(node.searchTitle)
+        let compactQuery = query.replacingOccurrences(of: " ", with: "")
+        let compactTitle = title.replacingOccurrences(of: " ", with: "")
+        if compactTitle == compactQuery { return 1000 }
+        var directScore = 0
+        if compactTitle.hasPrefix(compactQuery) { directScore = 800 }
+        else if compactTitle.contains(compactQuery) { directScore = 600 }
+        let terms = (node.tags + node.searchMetadata.terms).map(normalized)
+        if terms.contains(query) { directScore = max(directScore, 900) }
+        else if terms.contains(where: { $0.hasPrefix(query) }) { directScore = max(directScore, 650) }
+        else if terms.contains(where: { $0.contains(query) }) { directScore = max(directScore, 500) }
+        if directScore > 0 { return directScore }
 
-        // Exact match (normalized)
-        if normalizedTitle == normalizedQuery {
-            return 1000
+        // Every meaningful query word must be explained. Ancestors contribute
+        // context, but cannot make all their descendants match on their own.
+        let ignored: Set<String> = ["a", "an", "the", "to", "my", "please"]
+        let words = query.split(separator: " ").map(String.init).filter { !ignored.contains($0) }
+        guard !words.isEmpty else { return 0 }
+        let ownWords = ([title] + terms).flatMap { $0.split(separator: " ").map(String.init) }
+        let contextWords = ancestors.flatMap { [$0.searchTitle] + $0.tags + $0.searchMetadata.terms }
+            .flatMap { normalized($0).split(separator: " ").map(String.init) }
+        func contains(_ word: String, in candidates: [String]) -> Bool {
+            candidates.contains { $0.hasPrefix(word) }
         }
-
-        // Starts with (normalized)
-        if normalizedTitle.hasPrefix(normalizedQuery) {
-            return 500
-        }
-
-        // Starts with (original, case-insensitive)
-        if title.lowercased().hasPrefix(query) {
-            return 400
-        }
-
-        // Contains (normalized)
-        if normalizedTitle.contains(normalizedQuery) {
-            return 300
-        }
-
-        // Contains (original, case-insensitive)
-        if title.lowercased().contains(query) {
-            return 200
-        }
-
-        // Tag match
-        if node.tags.contains(where: { normalize($0).contains(normalizedQuery) }) {
-            return 100
-        }
-
-        return 0
-    }
-
-    private func searchNodes(
-        _ nodes: [SettingsNode],
-        query: String,
-        results: inout [SettingsSearchResult],
-        orderIndex: inout Int,
-        navigationAncestors: [SettingsNode] = []
-    ) {
-        for node in nodes {
-            guard node.isIncludedInSearch else { continue }
-            let currentIndex = orderIndex
-            orderIndex += 1
-
-            switch node {
-            case .group(_, let title, _, let tags, let presentation, let children, _):
-                let normalizedQuery = normalize(query)
-                let groupMatches = normalize(title).contains(normalizedQuery) ||
-                                  tags.contains(where: { normalize($0).contains(normalizedQuery) })
-
-                let isLeafGroup = !children.isEmpty && children.allSatisfy { !$0.isGroup }
-
-                let navigationParent = navigationAncestors.last
-                let ancestorsForChildren = presentation == .navigation
-                    ? navigationAncestors + [node]
-                    : navigationAncestors
-
-                if isLeafGroup {
-                    // Leaf group: check if group or any searchable children match
-                    let searchableChildren = children.filter { $0.isSearchable }
-                    let matchingChildren = searchableChildren.filter { child in
-                        normalize(child.title).contains(normalizedQuery) ||
-                        child.tags.contains(where: { normalize($0).contains(normalizedQuery) })
-                    }
-                    let childMatches = !matchingChildren.isEmpty
-
-                    // Root inline groups remain directly renderable. Matches nested in
-                    // navigation content resolve to their nearest destination while
-                    // retaining the matching controls for custom result renderers.
-                    if groupMatches || childMatches {
-                        // A group-title match represents the whole group. A child-only
-                        // match contains only the controls that actually matched.
-                        let matchedItems = groupMatches ? searchableChildren : matchingChildren
-                        let resultGroup: SettingsNode
-                        let resultParent: SettingsNode?
-                        let isNavigation: Bool
-
-                        if presentation == .navigation {
-                            resultGroup = node
-                            resultParent = navigationParent
-                            isNavigation = true
-                        } else if let navigationParent {
-                            resultGroup = navigationParent
-                            resultParent = navigationAncestors.dropLast().last
-                            isNavigation = true
-                        } else {
-                            resultGroup = node
-                            resultParent = nil
-                            isNavigation = false
-                        }
-
-                        results.append(SettingsSearchResult(
-                            group: resultGroup,
-                            matchedItems: matchedItems,
-                            isNavigation: isNavigation,
-                            orderIndex: currentIndex,
-                            parentGroup: resultParent
-                        ))
-                    }
-                } else {
-                    // Mixed groups can contain controls alongside subpages. Those
-                    // controls must not disappear merely because a sibling is a group.
-                    let directItems = children.filter { !$0.isGroup && $0.isSearchable }
-                    let matchingItems = groupMatches ? directItems : directItems.filter {
-                        matchScore(for: $0, query: query) > 0
-                    }
-                    if !matchingItems.isEmpty {
-                        let destination = presentation == .navigation ? node : (navigationParent ?? node)
-                        results.append(SettingsSearchResult(
-                            group: destination,
-                            matchedItems: matchingItems,
-                            isNavigation: presentation == .navigation || navigationParent != nil,
-                            orderIndex: currentIndex,
-                            parentGroup: presentation == .navigation
-                                ? navigationParent : navigationAncestors.dropLast().last
-                        ))
-                    }
-                    // Parent group
-                    if groupMatches {
-                        if presentation == .navigation {
-                            // Navigation group that matches: add it as a navigation result
-                            results.append(SettingsSearchResult(group: node, matchedItems: [], isNavigation: true, orderIndex: currentIndex, parentGroup: navigationParent))
-
-                            // Add all immediate navigation children as separate results
-                            for child in children where child.isIncludedInSearch {
-                                let childIndex = orderIndex
-                                orderIndex += 1
-
-                                if case .group(_, _, _, _, let childPresentation, let grandchildren, _) = child {
-                                    // Skip inline child groups
-                                    guard childPresentation == .navigation else { continue }
-
-                                    // Leaf child = has indexed items (not groups). Empty children = navigation group.
-                                    let isLeafChild = !grandchildren.isEmpty && grandchildren.allSatisfy { !$0.isGroup }
-                                    if isLeafChild {
-                                        results.append(SettingsSearchResult(group: child, matchedItems: grandchildren.filter { $0.isSearchable }, isNavigation: false, orderIndex: childIndex, parentGroup: node))
-                                    } else {
-                                        results.append(SettingsSearchResult(group: child, matchedItems: [], isNavigation: true, orderIndex: childIndex, parentGroup: node))
-                                    }
-                                }
-                            }
-                        } else {
-                            // Inline group that matches: add all its navigation children as results
-                            for child in children where child.isIncludedInSearch {
-                                let childIndex = orderIndex
-                                orderIndex += 1
-
-                                if case .group(_, _, _, _, let childPresentation, let grandchildren, _) = child {
-                                    // Only add navigation child groups
-                                    guard childPresentation == .navigation else { continue }
-
-                                    // Leaf child = has indexed items (not groups). Empty children = navigation group.
-                                    let isLeafChild = !grandchildren.isEmpty && grandchildren.allSatisfy { !$0.isGroup }
-                                    if isLeafChild {
-                                        results.append(SettingsSearchResult(group: child, matchedItems: grandchildren.filter { $0.isSearchable }, isNavigation: false, orderIndex: childIndex, parentGroup: navigationParent))
-                                    } else {
-                                        results.append(SettingsSearchResult(group: child, matchedItems: [], isNavigation: true, orderIndex: childIndex, parentGroup: navigationParent))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    // Always recurse into children to find deeper matches
-                    searchNodes(
-                        children,
-                        query: query,
-                        results: &results,
-                        orderIndex: &orderIndex,
-                        navigationAncestors: ancestorsForChildren
-                    )
-                }
-
-            case .item:
-                // Items should be handled by their parent group
-                break
-            }
-        }
+        let ownCount = words.filter { contains($0, in: ownWords) }.count
+        guard ownCount > 0, words.allSatisfy({ contains($0, in: ownWords + contextWords) }) else { return 0 }
+        return 200 + 100 * ownCount / words.count
     }
 }

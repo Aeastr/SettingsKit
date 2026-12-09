@@ -1,39 +1,175 @@
-# Architecture
+# SettingsKit Architecture
 
-> Recommended integration: use ``SettingsHost`` with app-owned navigation, layout, and toolbars. The complete styled presentation APIs and implicit container body are deprecated but remain available for compatibility. Examples of `SettingsView` and `SettingsStyle` below describe the legacy integration. See <doc:CustomPresentation>.
+Follow a setting from its declaration to search and navigation. The examples use one settings screen throughout, with an Account page and an optional Backups page.
 
+## What the host reads from your settings
 
-Understand how SettingsKit combines metadata indexing with live SwiftUI views.
+`settingsBody` declares the settings. The normal SwiftUI `body` creates a ``SettingsHost`` and decides how to display them. Here, the screen receives an observable preferences model from its app:
 
-## Separate metadata from rendering
+```swift
+import Observation
+import SettingsKit
+import SwiftUI
 
-SettingsKit builds a tree of ``SettingsNode`` values from a ``SettingsContainer``. Nodes contain titles, tags, presentation modes, and child relationships. They do not retain SwiftUI views.
+@Observable
+final class SettingsPreferences {
+    var syncEnabled = true
+    var showsBackupOptions = true
+    var accountSearchTitle = "Account Status"
+}
 
-During the same traversal, the active ``SettingsContentScope`` registers view builders for groups and indexed controls. ``SettingsHost`` creates a separate registry for each host, preventing one presentation from resolving another presentation's views. Direct calls to ``SettingsContent/makeNodes()`` use a shared registration scope, while ``SettingsContent/makeNodes(in:)`` carries a specific host's scope through nested content.
+struct AppSettings: SettingsContainer {
+    @Bindable var preferences: SettingsPreferences
 
-## Render through two paths
+    var settingsBody: some SettingsContent {
+        SettingsPage("Account") {
+            Toggle("Sync", isOn: $preferences.syncEnabled)
+                .indexed("Sync", tags: ["cloud"])
+        }
 
-Normal settings presentation renders the direct SwiftUI hierarchy. This keeps SwiftUI dependency tracking and control state intact.
-The host builds search metadata when it first appears, then keeps that tree and its destination registry until `SettingsContainer.settingsIndexRevision` changes. Rendered controls remain live in a separate child view. Change the revision when titles, tags, or the settings structure changes; progress, counters, and status text do not need to rebuild the index. Dynamic values should live in their own row views, and transient values such as activity logs should generally not be indexed as search terms.
+        if preferences.showsBackupOptions {
+            SettingsPage("Backups") {
+                Text("Backup options")
+            }
+        }
+    }
 
-Search presentation traverses metadata, then resolves matching live controls from the host's registry. This allows search results to remain interactive while the index stays lightweight and hashable.
+    var body: some View {
+        SettingsHost(container: self) { context in
+            NavigationStack(path: context.navigationPath) {
+                Form {
+                    if context.isSearching {
+                        ForEach(context.searchResults) { result in
+                            Button(result.entry.searchTitle) {
+                                context.open(result.destination)
+                            }
+                        }
+                    } else {
+                        context.rootContent
+                    }
+                }
+                .navigationTitle(context.title)
+                .searchable(text: context.searchText)
+                .navigationDestination(for: SettingsGroupConfiguration.self) { page in
+                    Form { page.content }
+                        .navigationTitle(page.title)
+                }
+            }
+        }
+    }
+}
+```
 
-Both paths defer view-body evaluation to SwiftUI. Groups pass their ``SettingsContent`` value into the hierarchy instead of reading `body` directly, and registry-backed destinations resolve their content after SwiftUI mounts the destination. This distinction is especially important for the long-lived sidebar and detail columns used on macOS. See <doc:MacOSNavigationState> for the failure mode and fixes.
+`SettingsHost(container: self)` reads this container’s `settingsBody`. It provides the declared views through `context.rootContent` and builds a search index from the same declarations.
 
-## Own presentation at the appropriate layer
+The Sync toggle edits `preferences.syncEnabled`. Its search entry records the title “Sync,” the term “cloud,” and its location inside Account. Searching uses that description; opening the result displays the page with the original toggle.
 
-``SettingsView`` combines the runtime with a ``SettingsStyle`` for the built-in experience. ``SettingsHost`` stops at ``SettingsPresentationContext`` so an app can own navigation, toolbars, tabs, and layout. ``SettingsGroupStyle`` provides a narrower extension point that changes only group appearance and interaction.
+### What a node contains
 
-## Navigate with configurations
+The host creates ``SettingsNode`` values for pages, sections, and indexed controls. Inside the host’s content closure, you can inspect the Account page and its Sync entry:
 
-``SettingsGroupConfiguration`` carries a group's identity, label information, presentation mode, child metadata, and resolved content. Built-in styles use it as a `NavigationStack` value, and custom shells can do the same.
+```swift
+let accountNode: SettingsNode? = context.nodes.first {
+    $0.title == "Account"
+}
+let syncNode: SettingsNode? = accountNode?.children?.first {
+    $0.title == "Sync"
+}
 
-Node identifiers are derived from group or item metadata and remain consistent across repeated index construction during a process. They connect metadata to the registry and provide SwiftUI identity. Applications should still avoid defining duplicate groups or indexed items with identical identifying metadata in the same hierarchy.
+// accountNode?.kind is .page
+// syncNode?.kind is .setting
+// syncNode?.tags is ["cloud"]
+```
 
-## Search in ordered passes
+A node describes an entry; it does not contain the toggle or its bound value. The host separately keeps track of how to display each page’s content. Search can therefore find Sync without displaying Account or running any actions on that page.
 
-``DefaultSettingsSearch`` recursively walks the node tree, normalizes titles and tags, scores matches by relevance, and preserves declaration order when scores are equal. Results retain their closest navigation parent so the built-in renderer can group related controls.
+## What happens when a page opens
 
-## Related debugging notes
+In the screen above, ordinary page links and selected search results both lead to ``SettingsGroupConfiguration`` values. This closure tells SwiftUI how to display one:
 
-- <doc:MacOSNavigationState>
+```swift
+.navigationDestination(for: SettingsGroupConfiguration.self) { page in
+    Form { page.content }
+        .navigationTitle(page.title)
+}
+```
+
+The configuration contains the page’s title, identifier, and content to display. Its `content` waits to look up the page’s views until SwiftUI adds the destination to the view hierarchy. SwiftUI can then track the model values read by the page’s controls as part of that page.
+
+For example, a sidebar can keep the Account link visible while Backups is open. Preparing that link and displaying Account are separate steps. SettingsKit looks up Account’s content in the second step, for sidebar and stack navigation on every platform.
+
+If you draw the navigation rows yourself, get their configurations from the host. The following replaces `context.rootContent` inside the example’s root form; the existing `navigationDestination` closure still displays each selected page:
+
+```swift
+ForEach(context.nodes.filter { $0.kind == .page }) { node in
+    if let page = context.groupConfiguration(for: node) {
+        NavigationLink(value: page) {
+            page.label
+        }
+    }
+}
+```
+
+Each host keeps its own page content. Ask the host displaying the rows for its configurations, rather than sharing a configuration between windows. See <doc:PresentingSettings> for more navigation examples.
+
+## How the index stays current
+
+The example reads `preferences.showsBackupOptions` to decide whether Backups belongs in `settingsBody`. SettingsKit tracks that read through Swift Observation. When the value changes, it reevaluates the affected declaration branch and publishes the updated metadata for SwiftUI presentation and search.
+
+For example, add this toggle before the Account page in `settingsBody`:
+
+```swift
+SettingsSection("Features") {
+    Toggle("Show Backup Options", isOn: $preferences.showsBackupOptions)
+}
+```
+
+Turning it off removes the Backups link and its search entry. Turning it on adds both again. The same process applies when a declaration reads a value to choose a title, search terms, or search exclusions.
+
+Controls also update through their bindings. A value read only by a displayed control updates that control; a value read while constructing the declarations also updates the host. Open pages look up content through the host’s current registrations, so their content follows declaration changes too.
+
+For the observation boundaries, cached work, and cost of updates, see <doc:IndexUpdates>.
+
+## Sharing values between screens
+
+The `AppSettings` screen receives its model rather than creating one. Here is an app that gives two windows the same preferences:
+
+```swift
+@main
+struct ExampleApp: App {
+    @State private var preferences = SettingsPreferences()
+
+    var body: some Scene {
+        WindowGroup("Main Settings") {
+            AppSettings(preferences: preferences)
+        }
+        WindowGroup("Other Settings") {
+            AppSettings(preferences: preferences)
+        }
+    }
+}
+```
+
+Each `AppSettings` creates a host with its own search text and navigation. One window can show Account while another shows search results. Both screens edit the same `preferences.syncEnabled`, so changing Sync in one updates the value displayed in the other.
+
+## How settings are identified
+
+SettingsKit uses node identifiers to connect search entries to their controls and pages. An identifier includes where the declaration sits in the hierarchy. Two different pages can each contain a “Sync” setting without referring to the same control.
+
+When two declarations with the same name sit beside each other, give them distinct identities. For example, these two pages could appear together inside `settingsBody`:
+
+```swift
+SettingsPage("Account") {
+    Text("Personal account")
+}
+.settingsID("personal-account")
+
+SettingsPage("Account") {
+    Text("Work account")
+}
+.settingsID("work-account")
+```
+
+Use `.settingsID(...)` for pages and sections. For repeated controls, use the `id` argument of `.indexed(..., tags:, id:)`. Declarations repeated inside `ForEach` need these settings identities too.
+
+Generated node identifiers are deterministic across processes for the same declaration and parent scope, allowing metadata to be exported in a bundled ``SettingsSearchIndex``. Moving a declaration under a different parent changes its identifier; changing an implicit identity input such as its title can also change it. Save your own model identifiers for bookmarks or app routes, then find the corresponding settings in the current hierarchy.

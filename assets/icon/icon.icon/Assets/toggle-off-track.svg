@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="300" viewBox="0 0 680 300">
+  <defs>
+    <clipPath id="track-capsule">
+      <rect width="680" height="300" rx="150"/>
+    </clipPath>
+  </defs>
+  <path clip-path="url(#track-capsule)" fill-rule="evenodd" d="
+    M 0 0 H 680 V 300 H 0 Z
+    M 354.04 -54.96 H 595.96
+    A 204.96 204.96 0 0 1 800.92 150
+    A 204.96 204.96 0 0 1 595.96 354.96
+    H 354.04
+    A 204.96 204.96 0 0 1 149.08 150
+    A 204.96 204.96 0 0 1 354.04 -54.96 Z
+  "/>
+</svg>

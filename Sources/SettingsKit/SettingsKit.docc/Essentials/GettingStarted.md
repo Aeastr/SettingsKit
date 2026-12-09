@@ -1,6 +1,12 @@
 # Getting Started
 
-Use ``SettingsHost`` as the entry point for new integrations. Declare settings in ``SettingsContainer/settingsBody`` and implement an explicit `body` that owns the screen.
+Declare your settings and present them inside app-owned navigation.
+
+## Requirements
+
+Use Swift 6.2 or later with iOS 17, macOS 14, tvOS 17, watchOS 10, or visionOS 1 and later. Add the `SettingsKit` package product to your app target.
+
+## Create a settings screen
 
 ```swift
 import SettingsKit
@@ -8,40 +14,48 @@ import SwiftUI
 
 struct AppSettings: SettingsContainer {
     @State private var notificationsEnabled = true
-    @State private var displayName = "Guest"
 
     var body: some View {
         SettingsHost(container: self) { context in
             NavigationStack(path: context.navigationPath) {
-                Form { context.content }
-                    .navigationTitle(context.title)
-                    .searchable(text: context.searchText)
-                    .navigationDestination(for: SettingsGroupConfiguration.self) { group in
-                        Form { group.content }.navigationTitle(group.title)
+                Form {
+                    if context.isSearching {
+                        ForEach(context.searchResults) { result in
+                            Button(result.entry.searchTitle) {
+                                context.open(result.destination)
+                            }
+                        }
+                    } else {
+                        context.rootContent
                     }
+                }
+                .navigationTitle(context.title)
+                .searchable(text: context.searchText)
+                .navigationDestination(for: SettingsGroupConfiguration.self) { group in
+                    Form { group.content }
+                        .navigationTitle(group.title)
+                }
             }
         }
     }
 
     var settingsBody: some SettingsContent {
-        SettingsGroup("General") {
+        SettingsPage("General") {
             Toggle("Notifications", isOn: $notificationsEnabled)
                 .indexed("Notifications", tags: ["alerts"])
-            TextField("Display Name", text: $displayName)
-                .indexed("Display Name")
         }
-    }
-}
-
-struct SettingsScreen: View {
-    var body: some View {
-        AppSettings()
     }
 }
 ```
 
-`SettingsContainer` declares the hierarchy; its explicit body uses `SettingsHost` to supply runtime values to app-owned SwiftUI. Group titles are searchable; individual controls opt in with `.indexed(...)`. Search results display the live controls bound to the same values.
+Present `AppSettings()` from your app. Its `settingsBody` declares a General page containing the Notifications toggle. Its SwiftUI `body` creates the host and displays its content in a form. `SettingsHost(container: self)` reads the same container’s `settingsBody` to build the search index and provide `context.rootContent`.
 
-The example uses local view state. Your app owns settings models, persistence, validation, actions, and errors from those actions. Use your normal observable model, bindings, or persistent storage when values must survive the view’s lifetime. SettingsKit does not save them automatically.
+Searching for “General” finds the page by its title. Searching for “Notifications” or “alerts” finds the toggle because of `.indexed(...)`. The `if context.isSearching` branch draws buttons for those results. Selecting Notifications opens General; it also asks the app to scroll to the toggle. This starter example opens the page; <doc:PresentingSettings> adds the scrolling behavior.
 
-See <doc:CustomPresentation> for app-owned navigation, toolbar placement and search rendering. The implicit container body and complete styled presentation APIs are deprecated and retained for compatibility.
+SettingsKit supplies the page and section declarations, search index, and navigation data. Your app chooses its navigation containers, result rows, layout, and scrolling.
+
+The example stores a value in view state. For values that survive the view’s lifetime, use your app’s observable model, bindings, or persistent storage. The app owns validation and actions too.
+
+## Continue
+
+See <doc:BuildingSettings> for composition, <doc:IndexingAndSearch> for matching and exclusions, and <doc:PresentingSettings> for navigation and presentation. Existing integrations should start with <doc:MigratingToVersion4>.

@@ -32,8 +32,8 @@ final class UnindexedSettingsContentTests: XCTestCase {
             XCTAssertTrue(search.search(nodes: registry.children(for: issue.id) ?? [], query: query).isEmpty)
         }
         // Matching the parent must not leak an excluded immediate child.
-        XCTAssertEqual(search.search(nodes: nodes, query: "iCloud").map(\.group.id), [root.id])
-        XCTAssertEqual(search.search(nodes: nodes, query: "status").first?.matchedItems.count, 1)
+        XCTAssertEqual(search.search(nodes: nodes, query: "iCloud").map(\.entry.id), [root.id])
+        XCTAssertEqual(search.search(nodes: nodes, query: "status").first?.matches.count, 1)
     }
 
     @MainActor
@@ -45,7 +45,7 @@ final class UnindexedSettingsContentTests: XCTestCase {
         let originalItem = SettingsContentGroup([section]).renderItems[0]
         let excludedItem = SettingsContentGroup([excluded]).renderItems[0]
         XCTAssertEqual(originalItem.id, excludedItem.id)
-        guard case .inlineGroup = excludedItem.rowRole else { return XCTFail("Lost inline styling") }
+        XCTAssertEqual(excluded.makeNodes().first?.kind, .section)
         XCTAssertTrue(DefaultSettingsSearch().search(nodes: excluded.makeNodes(), query: "diagnostics").isEmpty)
 
         let root = SettingsGroup("General") {
@@ -53,14 +53,15 @@ final class UnindexedSettingsContentTests: XCTestCase {
             Text("Value").indexed("Public")
         }
         let results = DefaultSettingsSearch().search(nodes: root.makeNodes(), query: "general")
-        XCTAssertEqual(results.first?.matchedItems.map(\.title), ["Public"])
+        XCTAssertEqual(results.first?.matches.map(\.entry.title), ["General"])
+        XCTAssertTrue(DefaultSettingsSearch().search(nodes: root.makeNodes(), query: "secret").isEmpty)
     }
 
     @MainActor
-    func testCustomGroupExclusionRetainsDestinationAndHostIsolation() throws {
+    func testPageExclusionRetainsDestinationAndHostIsolation() throws {
         let first = SettingsNodeViewRegistry()
         let second = SettingsNodeViewRegistry()
-        let group = CustomSettingsGroup("Activity") { Text("Live content") }
+        let group = SettingsPage("Activity") { Text("Live content") }
         let hidden = try XCTUnwrap(group.unindexed().makeNodes(in: SettingsContentScope(registry: first)).first)
         let visible = try XCTUnwrap(group.makeNodes(in: SettingsContentScope(registry: second)).first)
         XCTAssertEqual(hidden.id, visible.id)
